@@ -1,0 +1,8 @@
+Strict grid (2,3,3): 262140 partition-changing insertions, all strictly losing.
+Affine q=4096 gamma=1/4  row/side=0.028929  residual eigenvalue margin=18432
+Affine q=4096 gamma=1/3  row/side=0.019436  residual eigenvalue margin=49150/3
+Affine q=4096 gamma=2/5  row/side=0.017935  residual eigenvalue margin=102401/5
+Affine q=4096 gamma=1/2  row/side=0.013605  residual eigenvalue margin=20480
+Affine q=4096 gamma=3/5  row/side=0.016042  residual eigenvalue margin=102399/5
+Affine q=4096 gamma=3/4  row/side=0.025218  residual eigenvalue margin=22528
+Affine q=4096 gamma=9/10  row/side=0.071084  residual eigenvalue margin=143361/5

@@ -1,0 +1,55 @@
+\begin{figure}[ht]
+\centering
+\definecolor{warm}{RGB}{167,69,28}
+\begin{tikzpicture}[scale=.82,font=\small]
+\foreach \xx/\panel in {0/0,7/1}{
+ \begin{scope}[xshift=\xx cm]
+ \foreach \i in {0,...,4}{
+   \coordinate (c\i) at ({90+72*\i}:1.03);
+   \foreach \j in {-1,0,1}{
+     \coordinate (v\i\j) at ({90+72*\i+14*\j}:2.05);
+   }
+ }
+ \ifnum\panel=1
+  \fill[ink!10] (0,0) circle (1.32);
+ \else
+  \foreach \i in {0,...,4}{
+    \draw[line width=10pt,warm!18,line cap=round] (c\i)--(v\i0);
+  }
+ \fi
+ \foreach \i in {0,...,4}{
+   \foreach \j in {0,...,4}{
+     \ifnum\i<\j
+      \ifnum\panel=1
+       \draw[ink,line width=.85pt] (c\i)--(c\j);
+      \else
+       \draw[black!35,line width=.5pt] (c\i)--(c\j);
+      \fi
+     \fi
+   }
+   \foreach \j in {-1,0,1}{
+    \draw[black!45,line width=.55pt] (c\i)--(v\i\j);
+    \filldraw[fill=white,draw=black!65] (v\i\j) circle (1.8pt);
+   }
+   \ifnum\panel=0
+    \draw[warm,line width=1.1pt] (c\i)--(v\i0);
+    \fill[warm] (v\i0) circle (2pt);
+    \fill[warm] (c\i) circle (2.8pt);
+   \else
+    \fill[ink] (c\i) circle (2.8pt);
+   \fi
+ }
+ \ifnum\panel=0
+  \node[warm] at (0,-2.43) {Five pairs, $H=5/2$};
+ \else
+  \node[ink] at (0,-2.43) {One clique, $H=5$};
+ \fi
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{The same unweighted graph at $\gamma=1/2$. Each white vertex is
+a singleton. Left, a leaf has reached each center first. A center would
+only tie its current gain by moving to a spare leaf of its own.
+Right, the optimal partition keeps all ten clique edges.}
+\label{fig:leaves}
+\end{figure}

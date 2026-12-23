@@ -1,0 +1,13 @@
+n=2, nonempty graphs=1, partitions x graphs x resolutions=8, dense and separated=4
+n=3, nonempty graphs=7, partitions x graphs x resolutions=140, dense and separated=40
+n=4, nonempty graphs=63, partitions x graphs x resolutions=3780, dense and separated=486
+n=5, nonempty graphs=1023, partitions x graphs x resolutions=212784, dense and separated=13411
+Private leaves: 24 decorated core optima by exact partition DP.
+All subset moves checked on padded stars, path rows and bounded-degeneracy examples.
+Pools g=1/2, k=4, B=4: 113/200 orders met event, all yielded the matching.
+Pools g=3/4, k=8, B=3: 113/200 orders met event, all yielded the matching.
+Incidence g=1/3: 12 forced-window orders, connectivity two and all subset moves verified.
+Incidence g=1/4: 12 forced-window orders, connectivity two and all subset moves verified.
+Incidence g=2/5: 12 forced-window orders, connectivity two and all subset moves verified.
+Private singleton priority: all 1,440 initial orders verified.
+Passed.

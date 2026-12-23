@@ -1,0 +1,782 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[letterpaper,margin=1.05in,headheight=14pt,headsep=18pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\usepackage{tikz}
+\definecolor{ink}{RGB}{24,72,104}
+\usepackage[colorlinks,allcolors=ink,pdftitle={How far from optimal can Leiden communities be?}]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\dis}{\operatorname{Dis}}
+\newcommand{\disc}{\operatorname{disc}^{+}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\wt}{\widetilde}
+\newcommand{\arx}[1]{\mbox{\href{https://arxiv.org/abs/#1}{arXiv:#1}}}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\title[How far from optimal can Leiden communities be?]{How far from optimal can Leiden communities be?}
+\date{December 23, 2026}
+\begin{document}
+\begin{abstract}
+How much of the best possible community score does Leiden retain?
+For the Constant Potts Model on unweighted graphs, the worst subset
+optimal partition retains a fraction of order $1/(1+\gamma n)$,
+with absolute constants for all sizes $n$ and resolutions $0<\gamma<1$.
+Thus a constant guarantee holds exactly when $\gamma n$ stays bounded.
+With maximum degree capped at $\Delta$ the worst fraction over all
+sizes is of order $1/\Delta$. With degeneracy capped at $D\ge3$
+it is of order $\gamma/D$.
+
+Leiden can reach persistently poor partitions from singletons.
+At every fixed resolution the fraction tends to zero with high
+probability even on graphs of growing vertex connectivity, using
+uniform random ties. For $\gamma\ge1/2$ this holds for every tie rule.
+We also determine when an inverse-linear worst ratio persists
+under the stronger operation of inserting an arbitrary set as a community.
+It persists precisely at $\gamma=1-1/r$ for integers $r\ge2$.
+For resolution modularity with $0<\rho\le1$, the sharp infimum is
+$1-\rho$. We formalize the main finite inequalities and stability
+certificates in Lean 4.
+\end{abstract}
+\maketitle
+\section{The question and the answers}
+For a simple graph with $n$ vertices and $m>0$ edges put
+\[
+ H(P)=\sum_{C\in P}H(C),\quad H(C)=e(C)-\gamma\binom{|C|}{2},
+ \qquad H^*=\max_Q H(Q),\quad 0<\gamma<1.
+\]
+Here $e(C)$ counts internal edges once. Write $w_{uv}=A_{uv}-\gamma$
+for distinct vertices and $w_{uu}=0$. For disjoint sets let $w(S,T)$
+be the sum across the cut. Moving $S\subseteq C$ to a different
+community $D$, possibly empty, gains $w(S,D)-w(S,C\setminus S)$.
+A partition is \emph{subset optimal} if all these gains are nonpositive.
+Restricting to $D=\varnothing$ gives \emph{uniform density}. Restricting
+to single vertices gives \emph{node optimality}.
+
+Traag, Waltman and van Eck \cite[Theorems 11 and 14]{leiden} identify subset
+optimality as the condition for asymptotic stability. They ask for an
+a priori quality bound after proving
+\begin{equation}\label{add}
+ H^*-H(P)\le(1-\gamma)e_{\rm cut}(P)
+\end{equation}
+for uniformly dense $P$. Uniform density alone allows the singleton
+partition, of quality zero. Every uniformly dense partition has
+nonnegative quality by summing its singleton cuts. The interesting
+question concerns the stronger condition reached in the limit.
+
+For each $n$ take the infimum of $H(P)/H^*$ over graphs with an edge
+and partitions with the stated stability property. Insertion stability
+means that for every $S\subseteq V$ the operation which removes $S$
+from its old communities and makes $S$ a new community has nonpositive
+gain. This includes a move into $D$ by inserting $S\cup D$.
+Our bounds for fixed $\gamma$ are as follows. Constants may depend on
+$\gamma$ and, in the second line, the fixed positive integer $K$.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Stability property & Lower bound & Upper bound\\
+\midrule
+Subset optimal & $\Omega(1/n)$ & $O(1/n)$\\
+Moves from at most $K$ communities & $\Omega(1/n)$ & $O(1/n)$\\
+All insertions, $\gamma=1-1/r$, $r\ge2$ & $\Omega(1/n)$ & $O(1/n)$\\
+All insertions, $0<\gamma<1/2$ & $\Omega(n^{-2/3})$ & $O(n^{-1/2})$\\
+All insertions, other $\gamma>1/2$ & $\Omega(n^{-3/4})$ & $O(n^{-1/2})$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All five rows remain valid if every allowed move that changes the partition must strictly decrease quality. In the last two rows the exponents differ. Their lower bounds use recent
+positive discrepancy theorems \cite{jty,xz}. The upper bounds use an
+explicit construction from affine planes.
+
+Theorem~\ref{joint} makes the first row uniform in $\gamma$, even
+for connected graphs. Its lower bound requires just nonimproving
+splits and merges. Theorem~\ref{uniform} also gives a certificate
+for weighted graphs, while a four-vertex example shows why the
+weight scale matters.
+
+An algorithmic statement requires a starting partition and a rule for
+choosing moves. Section~\ref{leaves} proves a high probability result
+for the published pseudocode starting at singletons. A clique can
+disappear from the output, with each clique vertex in its own star
+forever. Section~\ref{pools} removes the need for degree-one vertices.
+The worst stable ratio and the ratio reached with high probability
+are separate questions. Section~\ref{mod} treats modularity.
+
+\subsection*{Prior work and scope}
+The two-clique graph joined by a matching occurs in the greedy
+agglomeration example of Brandes et al.\ \cite[Theorem 5.1]{brandes}.
+It is the two-column member of our grid family. We prove stability
+against arbitrary subsets, evaluate the global optimum and quantify
+the effect of permitting moves across several rows.
+Veldt, Gleich and Wirth \cite{vgw} relate the CPM objective to
+correlation clustering. The factor two for insertion-stable disagreement
+cost is already in Cohen-Addad et al.\ \cite[Lemma 14]{cc}. Their
+coordinate-based examples concern disagreement cost. Here we ask how
+small the unshifted quality can be even with all insertions available.
+We make no priority claim for the underlying graphs or the factor two.
+
+\section{An unweighted failure from singletons}\label{leaves}
+We use Algorithm A.2 of \cite{leiden}. The initial queue is a uniform
+random permutation, nodes choose a best move and execute it only for
+strictly positive gain. Queue additions go to the back. The conclusions
+hold for every tie rule and every subsequent refinement choice. When
+discussing returned partitions we assume terminating iterations. The
+invariance of the flattened partition holds at every further level.
+
+\begin{theorem}\label{thm:leaves}
+Put $s=\lceil1/\gamma\rceil$, $r=s-1$ and
+$h=r-\gamma r(r+1)/2$. Give each of the $B$ vertices of a clique $L\ge r$
+private neighbors of degree one. With probability at least
+\begin{equation}\label{prob}
+ (1-r/(L+1))^B\ \ge\ 1-Br/(L+1)
+\end{equation}
+the first local phase produces one star with $r$ leaves per center and
+all remaining leaves as singletons. The result is subset optimal and
+persists at every later level and iteration. If $(1-\gamma)(B-r)\ge2h$,
+then on this event
+\[
+ H(P)=Bh,\qquad H^*=(1-\gamma)\binom B2,\qquad
+ \frac{H(P)}{H^*}=\frac{2h}{(1-\gamma)(B-1)} .
+\]
+The ratio formula assumes $B\ge2$.
+\end{theorem}
+\begin{proof}
+Require each center to be preceded by at least $r$ of its own leaves.
+Within each disjoint family the center's rank is uniform on $1,\ldots,L+1$.
+These relative orders are independent, as is seen by assigning
+independent continuous random priorities to all vertices. This gives
+the first expression in \eqref{prob}.
+
+Induct over the initial queue. Until a center moves, a fresh leaf can
+profit only by joining its owner. With $k$ leaves already attached the
+gain is $1-\gamma(k+1)$, positive exactly when $k<r$. A moved leaf
+has no neighbor outside its target. At the first visit to any center
+its $r$ leaves have therefore already joined. Its current contribution
+is $r(1-\gamma)$, whereas any other star or singleton offers at most
+$1-\gamma$, since there is at most one incident edge into it.
+Thus no center moves. This proves the induction, including the tie at
+$r=1$. There are no new queue entries on this event.
+
+Check now all subsets. A set of $k$ leaves splits at cost
+$k(1-\gamma(s-k))\ge0$ and has no external links. A set containing the
+center and of size $k$ splits at cost $(s-k)(1-\gamma k)$.
+For $k<s$ this is at least $1-\gamma k>0$, an upper bound on the
+contribution offered by any nonempty target. For $k=s$ the split costs
+zero and this offer is nonpositive. A spare leaf can gain at most
+$1-\gamma s\le0$ from joining its owner's star. This proves subset
+optimality. Refinement only splits current blocks into aggregate nodes
+and initializes them with their old block labels. Every move at that
+level would be a subset move at the original level. Induction gives
+persistence, including when a refinement produces several pieces.
+
+\input{figure.tex}
+
+Finally consider an arbitrary block with $k$ centers and $\ell$ leaves.
+For $k=0$ its quality is nonpositive. For $k\ge1$ its contribution
+beyond $(1-\gamma)\binom{k}{2}$ is at most
+\[
+ (1-\gamma k)\ell-\gamma\binom{\ell}{2}.
+\]
+This is nonpositive for $k\ge s$. Otherwise it is at most $h$ by taking
+$k=1$ and maximizing over integral $\ell$ via successive differences.
+For $1\le k\le r$, the slack $(1-\gamma)k(B-k)/2$ is at least $h$
+under the stated hypothesis. Thus each block earns at most
+$(1-\gamma)k(B-1)/2$. Sum over blocks and take the clique and singleton
+leaves to attain equality.
+\end{proof}
+
+\begin{corollary}
+For any $\eps,\eta>0$ there is a connected unweighted graph on which
+Leiden obtains less than an $\eps$ fraction of the optimum with
+probability at least $1-\eta$. Its expected approximation ratio can also
+be made arbitrarily small. For $R$ random starts the same failure
+probability holds simultaneously if $L+1\ge RBr/\eta$.
+\end{corollary}
+\begin{proof}
+Choose $B$ first by the displayed ratio, then $L$ by \eqref{prob}.
+The expected ratio is at most $\eps+\eta$ for one start. For several
+starts use the union bound, which needs no independence between starts.
+\end{proof}
+For example, take $\gamma=1/2$, $B=201$, and $L=20{,}099$. The ratio
+is exactly $1/100$ with probability at least $0.99$. For an asymptotic
+example, $L=\lceil B\log B\rceil$ gives $n=B(L+1)$ and ratio
+$O_\gamma(\sqrt{\log n/n})$ with probability tending to one. This
+mechanism uses many degree-one vertices. Preprocessing them away changes
+the algorithm to which the example applies.
+
+\input{pools.tex}
+
+\section{A lower bound from very small cuts}\label{lower}
+\begin{theorem}\label{lowerth}
+For a uniformly dense and node optimal partition of an unweighted graph,
+let $\delta_C$ be the minimum degree within $C$ and $k_C=|C|$. Then
+\begin{align}
+ H(P)&\ge \frac{1-\gamma}{2}
+      \sum_{C:k_C\ge2}\min\{k_C,2\delta_C\},\label{local}\\
+ \frac{H(P)}{H^*}&\ge
+ \frac{2\gamma}{(1+\gamma)\max(1,2\gamma)n}.\label{ratio}
+\end{align}
+Only the cuts isolating a vertex or the endpoints of an edge and the
+moves from singleton blocks are needed.
+\end{theorem}
+\begin{proof}
+Fix a block of size $k\ge2$. Write $c=1-\gamma$ and
+$x_v=d_C(v)-\gamma(k-1)$. The cut conditions give $x_v\ge0$ and
+$x_u+x_v\ge2c$ on every internal edge, including the case $k=2$.
+Take a vertex of minimum excess $x$. If $x\ge c$ the sum of excesses
+is at least $kc$. Otherwise every one of its at least $\delta_C$
+neighbors has excess at least $2c-x$, so
+\[
+ 2H(C)=\sum_v x_v\ge kx+2\delta_C(c-x)
+ \ge c\min\{k,2\delta_C\}.
+\]
+In particular $\delta_C\ge\max\{1,\gamma(k-1)\}\ge\gamma k/(1+\gamma)$.
+This proves \eqref{local} and implies the rounded matching bound
+$H(C)\ge c\min\{\lceil\gamma(k-1)\rceil,\lfloor k/2\rfloor\}$.
+
+Let $N$ be the number of vertices in nonsingleton blocks. Singleton
+vertices are independent, and each has at most $\gamma|D|$ neighbors
+in every nonsingleton block $D$. Consequently $N>0$ and
+\[
+ 2m\le N(N-1)+2\gamma N(n-N)\le \max(1,2\gamma)nN.
+\]
+Use $H^*\le cm$ and \eqref{local} to obtain \eqref{ratio}.
+\end{proof}
+For $\gamma>1/2$ the integer bound $\delta_C>(k-1)/2$ even gives
+$H(P)/H^*\ge1/(2\gamma n)$. At $\gamma=1/2$, \eqref{ratio} gives
+$2/(3n)$. We do not determine the sharp leading constant for CPM.
+
+\input{general.tex}
+
+\section{Exact grid optima and the insertion threshold}\label{grid}
+Take $b$ rows and $a$ columns, with $t$ independent vertices per cell.
+Two vertices are adjacent precisely when exactly one of their row and
+column coordinates agrees. Denote the row and column partitions by $P$
+and $Q$. The ordinary rook graph has $t=1$. We use the same inequality
+to certify arbitrary competing partitions and all insertions.
+
+\begin{lemma}\label{pair}
+For $x,y\in\R_{\ge0}^a$ let $m(x)=\sum_j x_j$,
+$V(x)=a\|x\|_2^2-m(x)^2$, $z=a\gamma$ and
+$B_z(x,y)=a\langle x,y\rangle-zm(x)m(y)$. For $1\le z\le a$,
+\begin{equation}\label{ineq}
+ 2(a-1)B_z(x,y)\le(a-z)(V(x)+V(y)).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The right side minus the left equals
+\[
+ (a-z)V(x-y)+2a(z-1)\big(m(x)m(y)-\langle x,y\rangle\big)\ge0.
+\]
+Indeed $V(u)=\sum_{j<k}(u_j-u_k)^2$.
+\end{proof}
+
+For a set $S$ let $x_i$ count its vertices in the cells of row $i$.
+Write $M=\sum_i m(x_i)$, $V=\sum_i V(x_i)$ and
+$B=\sum_{i\ne j}B_z(x_i,x_j)$. Counting ordered pairs gives
+\begin{equation}\label{count}
+ 2aH(S)=\sum_i F_z(x_i)+B,\qquad
+ F_z(x)=(a-z)m(x)^2-a\|x\|_2^2+z m(x).
+\end{equation}
+The last term removes the diagonal penalty. If $k$ rows are met,
+\begin{equation}\label{cross}
+ B\le\frac{(a-z)(k-1)}{a-1}V,\qquad
+ V\le(a-1)tM .
+\end{equation}
+The first inequality sums \eqref{ineq}. For the second use
+$m(x)^2\ge\|x\|_2^2$ and $\|x\|_2^2\le t m(x)$. In both cases below
+$F_z(x)=h_0m(x)-c_0V(x)$, with parameters
+\[
+\begin{array}{c|cc}
+ &h_0&c_0\\ \hline
+ t=1 &(a-z)(a-1)&a-z\\
+ z=a-1 &a-1&1
+\end{array}
+\]
+using $\|x\|_2^2=m(x)$ in the first line. Since $V(t\one-x)=V(x)$,
+the scaled gain from inserting $S$ into the row partition is
+\begin{equation}\label{insert}
+ 2a\big(H(P+S)-H(P)\big)=B-2c_0V .
+\end{equation}
+
+\begin{theorem}\label{gridthm}
+Suppose $b\ge a\ge2$ and $1\le z=a\gamma<a$. In either line of the
+table the columns maximize $H$. The exact ratios are
+\[
+ \frac{H^*}{H(P)}=
+ \begin{cases}
+ (b-1)/(a-1),&t=1,\\
+ 1+(b-a)t/(a-1),&\gamma=1-1/a .
+ \end{cases}
+\]
+No insertion meeting at most $2a-1$ rows improves $P$, and a column
+restricted to $2a$ rows improves it whenever $b\ge2a$.
+\end{theorem}
+\begin{proof}
+Here $c_0=a-z$ in both cases. By \eqref{count} and \eqref{cross},
+\[
+ 2aH(S)\le h_0 M+
+   \frac{(a-z)(b-a)}{a-1}V
+ \le \big[h_0+(a-z)(b-a)t\big]M .
+\]
+Summation bounds every partition. For each full column every inequality
+is an equality, since $x_i=t e_j$ for fixed $j$ and all $i$. A full
+row has zero variance, proving the ratios. Equations \eqref{cross}
+and \eqref{insert} prove the insertion bound. For a column restricted
+to $k$ rows the scaled gain is $(a-z)k t^2(k-2a+1)$.
+\end{proof}
+
+\begin{corollary}\label{rook}
+At every fixed $\gamma$ the worst subset optimal ratio is
+$\Theta_\gamma(1/n)$, even if moves may take vertices from up to $K$
+source communities for any fixed $K$. The additive bound \eqref{add}
+is asymptotically tight and the disagreement ratio is unbounded.
+\end{corollary}
+\begin{proof}
+Take $t=1$ and a fixed $a$ with $\gamma a\ge1$ and $K\le2a-1$.
+For a move to a target row, remove the target itself from the selected
+vertices. In addition to the insertion gain one earns
+$(1-\gamma a)$ per moved vertex against that target. Hence the same
+bound applies. Directly, a subset of $x$ vertices in one row incurs
+split cost $(1-\gamma)x(a-x)$ and has $x$ edges to each other row.
+Choosing $a=\lceil1/\gamma\rceil$ suffices for subset optimality.
+
+There are $a\binom b2$ edges across rows. Thus $(1-\gamma)e_{\rm cut}(P)
+=H^*$ and the fraction of \eqref{add} attained is exactly
+$1-(a-1)/(b-1)$. The LambdaCC cost
+$\dis(P)=(1-\gamma)m-H(P)$ has
+$\dis(P)/\dis^*=(b-1)/(a-1)$. Take $b=\lfloor n/a\rfloor$ and
+add isolated singleton vertices. Such vertices contribute only
+nonpositive new terms in any proposed move and can be split off for
+free or better in an optimum. The lower bound is Theorem~\ref{lowerth}.
+For strict stability choose $\gamma a>1$ and $K<2a-1$.
+Then \eqref{insert} is strictly negative if any partial row is selected,
+and two or more full rows have negative cross weight. The target
+term is strictly negative for every nonempty transfer to an existing row.
+\end{proof}
+
+\begin{corollary}\label{prism}
+For $\gamma=1-1/a$, $a\ge2$ an integer, take $b=2a-1$. On
+$n=a(2a-1)t$ vertices the rows are insertion stable and
+$H(P)/H^*=1/(t+1)$. The worst ratio is $\Theta_\gamma(1/n)$,
+including between these orders by isolated padding.
+\end{corollary}
+
+\begin{proposition}\label{strict}
+At each exceptional resolution the inverse-linear order persists when
+every insertion changing the partition must strictly decrease quality,
+even on connected regular graphs along the indicated subsequence.
+\end{proposition}
+\begin{proof}
+Use Corollary~\ref{prism} with $t\ge3$. Add a cycle inside each cell.
+Between each pair of cells in a common column remove a perfect matching.
+All vertices gain two neighbors and lose $b-1$, and the graph stays
+connected. Each insertion gain can only decrease. It loses the added
+cycle edges that the selection cuts, and the removed edges between
+selected vertices from different rows.
+
+If the selection splits a cell, at least one cycle edge is cut.
+Otherwise it selects whole cells. Selecting two cells in the same
+column loses a matching. If no column is used twice and several rows
+are met, all selected cross-row pairs are nonedges. Their contribution
+is strictly negative, while every old split costs a nonnegative amount.
+Within a single row any proper nonempty union of cells has positive
+variance and hence positive split cost. This exhausts the
+partition-changing insertions.
+
+The new row quality is $H(P)+abt$ and the new column quality is
+$H(Q)+abt-a\binom b2t$, using the old scores on the right.
+The former grows linearly and the latter quadratically in $t$.
+Isolated padding preserves strictness, since joining any isolated
+vertex to another vertex pays a strictly positive penalty.
+\end{proof}
+
+\subsection*{A weighted example for every order}
+In the ordinary grid, give row edges weight $w>1$ and column edges
+weight one. Assume $\gamma a\ge1$. Starting from singletons, the
+first processed vertex of a row strictly prefers a row mate, since
+$w-\gamma>1-\gamma$. Its pair then grows. An unprocessed singleton
+strictly prefers its row's existing cluster to any singleton or outside
+cluster, while a member has no improving exit. These assertions follow
+by induction since any external row fragment offers at most one link.
+All rows form for every order. The split cost is now
+$(w-\gamma)x(a-x)$ and the target term is unchanged, so aggregation
+preserves the rows. Their ratio is at most
+$(w-\gamma)(a-1)/[(1-\gamma)(b-1)]$. When $w=1$ a legal choice of a
+row mate for each first tie also reaches the rows. Section~\ref{leaves}
+eliminates the need to choose ties in the unweighted case.
+
+\section{What arbitrary insertions guarantee}\label{ins}
+\begin{proposition}\label{meet}
+For an insertion-stable $P$ and any partition $Q$, with $P\wedge Q$
+the nonempty intersections of their blocks,
+\[
+ H(Q)+H(P\wedge Q)\le 2H(P),\qquad \dis(P)\le2\dis(Q).
+\]
+Consequently if the meet with some optimum has nonnegative quality,
+then $H(P)\ge H^*/2$.
+\end{proposition}
+\begin{proof}
+Sum the gains of inserting each block of $Q$ separately into the
+original $P$. A pair joined only by $Q$ contributes its weight once,
+a pair joined only by $P$ contributes minus twice its weight, and
+every other pair contributes zero. This gives the first inequality.
+Now $H(P)-H(P\wedge Q)$ is the weight of pairs joined by $P$ and cut by
+$Q$, bounded by the cost of cut edges of $Q$. Hence
+$\dis(P)-\dis(Q)=H(Q)-H(P)\le\dis(Q)$, the known bound of \cite{cc}.
+\end{proof}
+The meet in Corollary~\ref{prism} consists of independent cells, so its
+quality is $-\gamma ab\binom t2$. The meet inequality is tight there.
+Indeed each full column has zero insertion gain.
+
+\subsection{Why the inverse-linear rate is exceptional}
+Let $p$ be the density of the induced graph on a block $C$ of size
+$k\ge2$. Its positive discrepancy is
+$\disc(C)=\max_{U\subseteq C}(e(U)-p\binom{|U|}{2})$.
+\begin{lemma}\label{disc}
+For a uniformly dense block $C$, $H(C)\ge\disc(C)$.
+\end{lemma}
+\begin{proof}
+Summing singleton cuts gives $p\ge\gamma$. For $U\subseteq C$ set
+$T=C\setminus U$ and $c=w(T,U)$. Then $c\ge0$ and the singleton
+cuts in $T$ sum to $2H(T)+c\ge0$. Therefore
+$H(C)-H(U)=H(T)+c\ge0$. Finally $H(U)\ge e(U)-p\binom{|U|}2$.
+\end{proof}
+
+\begin{theorem}\label{nonexception}
+For every fixed $\gamma\in(0,1)$ outside
+$\{1-1/r:r=2,3,\ldots\}$, every insertion-stable partition satisfies
+\[
+ \frac{H(P)}{H^*}=
+ \begin{cases}
+  \Omega_\gamma(n^{-2/3}),&\gamma<1/2,\\
+  \Omega_\gamma(n^{-3/4}),&\gamma>1/2 .
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+We show $H(C)\ge c_\gamma k^{1+\alpha}$ for each nonsingleton block,
+with $\alpha=1/3$ and $1/4$, respectively. If $p\ge\gamma+\eta$ for
+a sufficiently small fixed $\eta>0$, this follows from
+$H(C)=(p-\gamma)\binom{k}{2}$.
+
+Otherwise, for $\gamma<1/2$ take $\gamma+\eta<1/2$. The average
+degree $d=p(k-1)$ is $\Theta_\gamma(k)$, between 1 and
+$(1/2-\eps)k$ for large $k$ and some $\eps>0$.
+Janzer, Tomon and Yip \cite[Theorem 1.2]{jty} give
+$\disc(C)=\Omega_\eps(kd^{1/3})$. Apply Lemma~\ref{disc}.
+
+For $\gamma>1/2$ the distance of $\gamma$ from
+$\{1-1/r:r\ge1\}\cup\{1\}$ is positive. Choose $\eta$ less than a
+quarter of that distance. A balanced complete $r$-partite graph on
+$k$ vertices has density $1-1/r+O(1/k)$ uniformly for $1\le r\le k$.
+Indeed the sum of the squared part sizes differs from $k^2/r$ by at
+most $r/4$. Thus for all large $k$ even the edge counts differ from
+those of every Tur\'an graph by $\Omega_\gamma(k^2)$. The theorem of
+Xu and Zhou \cite{xz} gives $\disc(C)=\Omega_\gamma(k^{5/4})$.
+In both cases reduce $c_\gamma$ to handle bounded $k$ using
+\eqref{local}.
+
+For any $Q$ the negative contribution of intersections within each $C$
+is bounded in magnitude by $\gamma\binom{k}{2}$. Hence
+\[
+ -H(P\wedge Q)\le\frac{\gamma}{2}\sum_{C:k\ge2} k^2
+ \le \frac{\gamma}{2c_\gamma} n^{1-\alpha}H(P).
+\]
+Apply Proposition~\ref{meet} to an optimum.
+\end{proof}
+
+\subsection{An explicit construction at every resolution}\label{affine}
+\begin{theorem}\label{all}
+For every fixed $0<\gamma<1$ and all sufficiently large $n$ there is an
+unweighted graph with an insertion-stable partition $P$ satisfying
+$H(P)/H^*=O_\gamma(n^{-1/2})$.
+\end{theorem}
+\begin{proof}
+We first work at $n=6q^2$, with $q$ a power of two and $t=q^2$.
+Choose $\sigma=\min(\gamma,1-\gamma)/2$ and $\tau=3\sigma/4$.
+Use three rows, each split into two cells of $t$ vertices, called
+the two sides. The comparison partition groups by side.
+
+\smallskip\noindent\emph{Cell matrices.}
+Index a cell by the points of the affine plane $\mathbb F_q^2$.
+For a choice of $h$ of the $q+1$ directions, join distinct points if
+the line through them has a chosen direction. The symmetric matrix
+$D_h$ has degree $h(q-1)$ and operator norm at most $q$ on the
+orthogonal complement of constants. To see this, write $P_j$ for the
+orthogonal projection averaging on lines of direction $j$. For two
+distinct directions $P_iP_j=J/t$ since two such lines intersect once.
+On mean-zero functions the $P_j$ are therefore mutually orthogonal,
+and $D_h=q\sum_{j\ {\rm chosen}}P_j-hI$. This proves the norm bound
+for $1\le h\le q$. A copy of this matrix between cells gives a regular
+bipartite graph. The same direction choices can be reused.
+
+Write $D(d)$ for the matrix of degree $d$, suppressing the choice
+of directions. For $j=0,1$ set
+\[
+ d_j=(q-1)\left(\left\lceil
+ \frac{(\gamma-(-1)^j\sigma)t}{q-1}\right\rceil+3\right),
+ \qquad
+ e_j=(q-1)\left(\left\lceil
+ \frac{(\gamma+(-1)^j\tau)t}{q-1}\right\rceil-1\right).
+\]
+For large enough $q$ all four direction counts lie in $[1,q]$, since
+the target densities are fixed strictly between zero and one.
+The strict downward rounding of $e_j$ makes $e_0+e_1<2\gamma t$.
+Use $D(d_0)$ inside each cell and $D(d_1)$ between sides of one row.
+Use $D(e_0)$ between equal sides of different rows and $D(e_1)$ between
+opposite sides of different rows. This gives a regular simple graph.
+
+\smallskip\noindent\emph{Insertion gain.}
+Let $A$ be the signed matrix within rows, zero elsewhere, and let $B$
+be its between-row counterpart. Subtract $\gamma$ on every distinct
+pair in the corresponding support. The row sum of $A$ is
+$\delta=d_0+d_1-\gamma(2t-1)$. For a selection indicator $x$ the
+gain is exactly
+\begin{equation}\label{form}
+ x^\top(A+B/2)x-\delta\|x\|^2.
+\end{equation}
+Indeed the old cut costs $\delta\|x\|^2-x^\top A x$. We show that
+\eqref{form} is nonpositive for every nonnegative $x$.
+
+All blocks preserve constants and their orthogonal complement.
+On vectors of zero mean in each cell, $J$ vanishes. Each cell has
+two within-row blocks of norm at most $q$ and four between-row blocks
+of norm at most $q/2$ in $A+B/2$, with a possible additional
+$\gamma I$ from the diagonal convention. In fact choosing $q$ large
+gives $1\le h\le q-1$ for all four counts. The two possible
+eigenvalues of $D_h$ on that subspace are $-h,q-h$, so even
+$D_h+\gamma I$ has norm at most $q$. The block row sum of norms
+is thus at most $4q$, bounding the quadratic form by $4q\|x\|^2$
+on this subspace by $2uv\le u^2+v^2$. Rounding gives
+$4q\le\delta\le8q$ for $q\ge4$.
+
+On cell constants take the orthonormal sum and difference of the two
+normalized cell indicators in each row. Write $u_i,v_i$ for these
+coefficients. On row sums the contribution to \eqref{form} is
+\[
+ (e_0+e_1-2\gamma t)\sum_{i<j}u_i u_j\le0 .
+\]
+Here $u_i\ge0$ is essential. Demanding a bound on the largest
+eigenvalue on the entire space could fail because of rounding.
+On differences, the contribution is
+\[
+ (d_0-d_1+\gamma-\delta)\sum_i v_i^2
+ +(e_0-e_1)\sum_{i<j}v_i v_j .
+\]
+Since $0\le e_0-e_1$ and $\sum_{i<j}v_i v_j\le\sum_i v_i^2$ for
+three rows, it suffices that $d_0-d_1+\gamma+e_0-e_1\le\delta$.
+The left side is at most $-2(\sigma-\tau)t+2(q-1)+\gamma$.
+For all sufficiently large $q$ both
+the contrast bound and $4q\le\delta$ are strict. Thus equality is
+possible only for vectors constant within each row and supported on
+at most one row, by strict downward rounding. Among indicators these
+are exactly the insertions leaving the partition unchanged.
+
+\smallskip\noindent\emph{Quality.}
+The rows have quality $3t\delta$ and the sides have quality
+$3tK$, where $K=d_0+2e_0-\gamma(3t-1)\ge\sigma t/2$ by rounding.
+Thus $H(P)/H^*\le16/(\sigma q)$. For arbitrary sufficiently large $n$
+take the largest power of two with $6q^2\le n$, so that $n<24q^2$,
+and pad by isolated singletons.
+\end{proof}
+
+\section{The sharp modularity constant}\label{mod}
+For resolution $\rho>0$ let
+\[
+ Q_\rho(P)=\sum_{C\in P}
+ \left(\frac{e(C)}m-\rho\left(\frac{\operatorname{vol}C}{2m}\right)^2\right),
+ \qquad Q_\rho^*=\max_P Q_\rho(P).
+\]
+On an $n$-vertex $d$-regular graph the move gains have the same sign as
+those of CPM with penalty $p=\rho d/n$, because
+$Q_\rho=H_p/m-\rho/n$.
+
+\begin{theorem}\label{modthm}
+For $0<\rho\le1$, the infimum of $Q_\rho(P)/Q_\rho^*$ over graphs
+with positive optimum and subset optimal partitions is $1-\rho$.
+It is unchanged if graphs must be connected, simple and regular.
+For $0<\rho<1$ the upper examples can be chosen with every
+partition-changing subset move strictly losing.
+\end{theorem}
+\begin{proof}
+Write $x_C=\operatorname{vol}C/(2m)$. Since merging cannot help,
+$E(C,D)/m\le2\rho x_Cx_D$ for distinct blocks. Summing over unordered
+pairs gives $Q_\rho(P)\ge1-\rho$. Use $Q_\rho^*\le1$.
+
+First take $0<\rho<1$. Use $k$ rows, $k$ columns, with a clique of $t$
+vertices in each cell, where
+\[
+ d=\left\lceil k(k-1)/\rho\right\rceil+1,\qquad
+ t=d+1-k(k-1).
+\]
+Between any two cells in a row use a perfect matching. Between any
+two cells in a column use a $(k-1)$-regular bipartite graph, for example
+the first $k-1$ cyclic shifts. There are no other edges. For all large
+$k$ we have $t\ge k$. This is a connected regular graph of degree
+$(t-1)+(k-1)+(k-1)^2=d$. For the effective penalty
+$p=\rho d/(k^2t)$,
+\begin{equation}\label{window}
+ k-1<pkt,\qquad pt<1
+\end{equation}
+since $k(k-1)<\rho d\le k(k-1)+2\rho<k^2$.
+
+Every vertex has $k-1$ links to each other row, so the first inequality
+makes the contribution to any target row strictly negative.
+To check cuts of one row let $s_i$ be the numbers selected in its
+cells and put $D=\sum_i s_i(t-s_i)$. The cliques contribute $(1-p)D$
+to the signed cut. A matching between cells with counts $s,u$ has at
+least $|s-u|$ cut edges. Its penalty in excess of these edges is at most
+\[
+ \frac{s(t-u)+u(t-s)}t-|s-u|\le
+ \frac{s(t-s)+u(t-u)}t ,
+\]
+where the slack in the second inequality is
+$|s-u|(t-|s-u|)/t$. Summing leaves at least
+$(1-p-(k-1)/t)D$, strictly positive for $D>0$.
+If $D=0$, a proper nonempty cut separates whole cells and each crossing
+matching contributes $t-pt^2>0$. This proves strict subset optimality.
+
+The row and column scores are
+\[
+ R=1-\frac{(k-1)^2}{d}-\frac{\rho}k,\qquad
+ C=1-\frac{k-1}{d}-\frac{\rho}k .
+\]
+In particular $1-\rho\le R\le1-\rho+2/d$ and $C\ge1-2\rho/k$.
+Thus $R/Q_\rho^*\to1-\rho$.
+
+For $\rho=1$ use the ordinary grid. Its degree is $a+b-2$ and
+$pa=(a+b-2)/b\ge1$. The rows are subset optimal with
+\[
+ Q_1(P)=\frac{a-1}{a+b-2}-\frac1b,\qquad
+ Q_1(Q)=\frac{b-1}{a+b-2}-\frac1a .
+\]
+At $a=2$, $b>2$ the former is zero and the latter is positive.
+Taking $a\to\infty$, $a/b\to0$ gives strictly stable rows tending to
+zero against columns tending to one.
+\end{proof}
+The insertion-stable family in Corollary~\ref{prism} is regular of
+degree $3(a-1)t$. At $\rho=(2a-1)/3$ its effective penalty is
+$1-1/a$, so its row modularity is zero and its optimal column
+modularity is $1/(3a)$. This includes resolution one at $a=2$.
+
+\section{Verification and remaining questions}
+The companion Lean project uses Lean and Mathlib 4.26.0. In the grid
+files the score is scaled by $2a$, with $z=a\gamma$. Vertices carry
+arbitrary finite labels. The code proves the ordered-pair formula,
+the insertion identity, the exact column optima and ratios, and a
+quantified failure of every constant factor at every fixed resolution.
+The general lower bound starts from the one-vertex and adjacent-pair
+inequalities and the singleton target constraints. The meet and
+disagreement inequalities use arbitrary signed pair weights.
+
+For Theorem~\ref{uniform} the code checks the clipped surplus estimate,
+the cross-pair bound, and the degree and sparsity consequences on
+finite labelings. It constructs the four-vertex weighted example and
+the unpadded star grid and verifies all subset moves and both scores.
+The rounding bound and the path and degeneracy examples have separate
+numerical lemmas. Their graph assembly and the padding argument are
+given in the text.
+
+For the leaf family Lean checks the count recurrence, the initial
+queue condition, the inequalities for subset moves, optimal block
+bound, count of favorable rank vectors and probability inequality.
+A separate double count verifies the exact fraction of favorable
+permutations of all labeled vertices. For the pools, Lean checks
+the early-rank union bound, the load recurrence, the deterministic
+window induction and the stability of matchings and stars on labeled
+graphs. The quotient theorem lifts subset optimality through arbitrary
+refinement into aggregate nodes. The queue interpretation, the probability
+estimates for the progression construction and the identification of the
+published algorithm with these steps are paper arguments. The code
+does not implement the entire randomized algorithm. For modularity it checks
+the summed matching bound and integral parameters within every positive
+tolerance of the sharp ratio. For the affine construction it verifies
+the numerical estimates for stability and quality. The cycle modification,
+assembly of the graph families, projection argument, external discrepancy
+theorems and asymptotic deductions are proved or cited here.
+
+\subsection*{Independent checks}
+For every nonempty labeled graph on two through five vertices we
+enumerated every partition at resolutions $1/4,1/2,2/3,9/10$. Of
+$216{,}712$ cases, $13{,}941$ passed uniform density and separation.
+All satisfied \eqref{mass}, \eqref{expose} and \eqref{three} against
+the exact optimum. Separate checks exercise both pool constructions,
+the sparse examples, all initial orders in two small priority examples
+and the arbitrary-core identity on 24 decorated graphs.
+
+
+Integer calculations enumerate all insertions in six small grids and
+optimize four of them over all partitions by a subset dynamic program.
+For the modified graph in Proposition~\ref{strict} with $(a,b,t)=(2,3,3)$
+we evaluated all $2^{18}$ selections by adding the changes for individual
+pairs. Precisely four selections leave the partition unchanged. All
+$262{,}140$ others strictly decrease quality.
+
+At $q=4096$ we also evaluated the affine construction's directional
+eigenvalues exactly at seven rational resolutions. Taking the first
+$h$ directions in a common order for each block gives eigenvalue $q-h$
+on each chosen direction and $-h$ on every other direction. The six
+cell coordinates then split into the two signs for the sides and the
+row eigenvalues $2,-1$ of $J_3-I_3$. This checks the residual subspace
+without materializing the graph.
+
+\medskip
+\noindent\textbf{Random orders.} The table gives 300 pseudorandom
+permutations per parameter choice in a separate simulation of the
+published first local phase. The Event column counts
+orders meeting the sufficient condition of Theorem~\ref{thm:leaves}.
+The final column counts orders that produced the specified stars.
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$B$ & $L$ & $\gamma$ & Theoretical event probability & Event & Stars\\
+\midrule
+8&42&$1/4$&0.561&161&296\\
+12&48&$2/5$&0.606&186&296\\
+20&99&$1/2$&0.818&239&289\\
+20&99&$9/10$&0.818&241&291\\
+\bottomrule
+\end{tabular}
+\end{center}
+All 827 orders meeting the sufficient condition gave the predicted
+output. Further orders did too. These checks test the proofs on finite
+instances.
+
+\subsection*{Remaining questions}
+What is the sharp leading constant in the worst subset optimal CPM
+ratio? What is the order for arbitrary insertions away from the
+exceptional resolutions? Under uniform random tie-breaking and a
+uniform initial permutation, can an unweighted family attain an
+inverse-linear ratio with high probability?
+
+\begin{thebibliography}{9}
+\bibitem{brandes} U. Brandes, D. Delling, M. Gaertler, R. G\"orke,
+M. Hoefer, Z. Nikoloski and D. Wagner,
+\emph{On modularity clustering}, IEEE Trans. Knowledge Data Eng.
+\textbf{20} (2008), 172--188.
+\bibitem{cc} V. Cohen-Addad, D. R. Lolck, M. Pilipczuk, M. Thorup,
+S. Yan and H. Zhang, \emph{Combinatorial correlation clustering},
+STOC 2024, \arx{2404.05433}.
+\bibitem{jty} O. Janzer, I. Tomon and F. Yip,
+\emph{Tight bounds for positive discrepancy via eigenvalues},
+preprint, 2026, \arx{2609.37961}.
+\bibitem{leiden} V. A. Traag, L. Waltman and N. J. van Eck,
+\emph{From Louvain to Leiden: guaranteeing well-connected communities},
+Sci. Rep. \textbf{9} (2019), 5233.
+\href{https://doi.org/10.1038/s41598-019-41695-z}{doi:10.1038/s41598-019-41695-z}.
+Numbering follows the appendices of \arx{1810.08473}.
+\bibitem{vgw} N. Veldt, D. F. Gleich and A. Wirth,
+\emph{A correlation clustering framework for community detection},
+Proc. World Wide Web Conf. (2018), 439--448, \arx{1712.05825}.
+\bibitem{xz} L. Xu and B. Zhou,
+\emph{Positive discrepancy of graphs far from Tur\'an graphs},
+preprint, 2026, \arx{2610.02681}.
+\end{thebibliography}
+\end{document}

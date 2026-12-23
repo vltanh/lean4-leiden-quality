@@ -1,0 +1,15 @@
+grid (2, 5, 1) g=3/5, H(col)/H(row)=4, min improving rows=4, opt DP=passed
+grid (3, 4, 1) g=1/3, H(col)/H(row)=3/2, min improving rows=none, opt DP=passed
+grid (2, 3, 2) g=1/2, H(col)/H(row)=3, min improving rows=none, opt DP=passed
+grid (3, 5, 1) g=2/3, H(col)/H(row)=2, min improving rows=none, opt DP=passed
+grid (2, 4, 2) g=1/2, H(col)/H(row)=5, min improving rows=4, opt DP=skipped
+grid (3, 6, 1) g=2/3, H(col)/H(row)=5/2, min improving rows=6, opt DP=skipped
+leaf (8, 42) g=1/4: sufficient event 161/300, star result 296/300, event probability 0.560702
+leaf (12, 48) g=2/5: sufficient event 186/300, star result 296/300, event probability 0.606487
+leaf (20, 99) g=1/2: sufficient event 239/300, star result 289/300, event probability 0.817907
+leaf (20, 99) g=9/10: sufficient event 241/300, star result 291/300, event probability 0.817907
+modularity rho=1/4, k=200, t=119402, Q(rows)=0.750002, Q(cols)=0.997500
+modularity rho=1/2, k=200, t=39802, Q(rows)=0.500006, Q(cols)=0.995000
+modularity rho=3/4, k=200, t=13269, Q(rows)=0.250019, Q(cols)=0.992500
+modularity rho=99/100, k=200, t=405, Q(rows)=0.010049, Q(cols)=0.990100
+Passed.
