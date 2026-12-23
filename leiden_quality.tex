@@ -6,7 +6,7 @@
 \definecolor{warm}{RGB}{155,64,24}
 \usepackage[colorlinks,allcolors=ink,bookmarksnumbered=true,
  pdftitle={Approximation guarantees for Leiden community detection},
- pdfsubject={Subset optimality, random starts, and the Constant Potts Model}]{hyperref}
+ pdfsubject={Deterministic modularity gaps, subset optimality and the Constant Potts Model}]{hyperref}
 \newtheorem{main}{Theorem}
 \renewcommand{\themain}{\Alph{main}}
 \newtheorem{theorem}{Theorem}[section]
@@ -36,9 +36,16 @@ local search, graph discrepancy}
 \date{December 23, 2026}
 \begin{document}
 \begin{abstract}
-A partition can resist every move of a subset of one community and
-still retain only a vanishing fraction of the optimal score. For the
-Constant Potts Model on simple unweighted graphs, we prove that the
+On a connected simple graph, every run of Leiden from singletons
+can give modularity arbitrarily close to zero when the maximum is
+arbitrarily close to one. The same partition is forced for every
+visit order, tie choice and refinement, even as vertex connectivity
+tends to infinity. We compute the exact optimum on the tall grids
+used in this construction. More generally, at resolution
+$0<\rho\le1$ the sharp worst ratio is $1-\rho$ and the sharp additive
+loss is $\rho$, even with the best choice among all completed runs.
+
+For the Constant Potts Model on simple unweighted graphs, we prove that the
 worst fraction is of order $(1+\gamma n)^{-1}$, uniformly in the
 number of vertices $n$ and the resolution $0<\gamma<1$. The lower
 bound requires only that no split or merge improves the score.
@@ -51,13 +58,30 @@ This separation persists through all refinements.
 We also construct examples of growing vertex connectivity.
 If a new community may draw vertices from arbitrarily many old ones,
 the inverse-linear worst case persists exactly at the fixed resolutions
-$\gamma=1-1/r$ for integers $r\ge2$. For resolution modularity the
-sharp infimum over subset optimal partitions is $1-\rho$ for
-$0<\rho\le1$.
+$\gamma=1-1/r$ for integers $r\ge2$. The principal deterministic
+construction at standard resolution is formalized in Lean~4.
 \end{abstract}
 \maketitle
 
 \section{Introduction}\label{intro}
+Suppose we run Leiden many times and keep the best modularity.
+Can the best run still be very poor? Consider $100$ cliques of
+$10{,}000$ vertices each, drawn as columns. Join vertices in the same
+row to one another and add one extra vertex adjacent just to that row.
+At standard resolution the maximum modularity exceeds $0.98$.
+Every run from singletons returns the rows, of modularity $0.0099$.
+Even moving an arbitrary subset of one community cannot help.
+
+The extra vertex in each row has low degree. Modularity rewards an
+edge to this vertex more than an edge to any other neighbor.
+This breaks the symmetry at the very first visit to each row.
+Section~\ref{det} proves that no order of subsequent visits,
+tie choices, refinements or restarts can change the outcome.
+Throughout, a run uses the published best-move rule of
+Traag, Waltman and van Eck~\cite[Algorithm A.2]{leiden}.
+The claims concern completed runs in exact arithmetic.
+
+A second example concerns the Constant Potts Model.
 Take a clique of $201$ vertices and give each vertex $20{,}099$
 private leaves. Start the Leiden algorithm from singletons, visit
 the vertices in uniformly random order, and use the Constant Potts
@@ -234,16 +258,60 @@ This infimum is unchanged on connected regular graphs.
 Sections~\ref{grid} and~\ref{ins} prove the insertion statement, with
 the known and unknown exponents collected in Table~\ref{tab:rates}.
 Section~\ref{mod} proves the modularity statement. In both cases the
-reference class consists of stable partitions. No probability of
-reaching the extremal partitions is asserted.
+reference class consists of stable partitions.
+
+\begin{main}[Deterministic modularity loss]\label{mainD}
+On connected simple unweighted graphs and for $0<\rho\le1$,
+the infimum of $Q_\rho(P)/Q_\rho^*$ over completed Leiden runs
+from singletons with $Q_\rho^*>0$ is $1-\rho$. The supremum of
+$Q_\rho^*-Q_\rho(P)$ is $\rho$. Both bounds remain sharp if one may
+choose the best run on each graph. For each fixed $\rho\ge1$ there
+are graphs on which all runs give the same positive score tending
+to zero while the optimum tends to one. In all these constructions
+the vertex connectivity can tend to infinity.
+\end{main}
+
+Section~\ref{det} proves Theorem~\ref{mainD}. At resolution one the
+first covering sequence already forces the answer. Below one a
+different construction controls whole sets of vertices moving after
+aggregation. The regular examples of Theorem~\ref{mainC} give a
+separate statement about stable partitions.
 
 \subsection{Relation to earlier work}
-Brandes et al.~\cite[Theorem 5.1]{brandes} used two cliques joined
-by a matching to analyze greedy modularity maximization. That graph
-is the two-column member of the family in Section~\ref{grid}.
-We use the family to compare the optimum with partitions stable
-under simultaneous moves, and to find the exact number of contributing
-rows needed for an improving insertion.
+We use Newman and Girvan's modularity~\cite{ng} and the configuration
+null model with the resolution parameter of Reichardt and
+Bornholdt~\cite{rb}. Their adhesion conditions include set transfers,
+splits and merges. The elementary lower bound $Q_\rho\ge1-\rho$
+follows by summing the merge inequalities. Blondel et al.~\cite{louvain}
+introduced the multilevel Louvain method. Traag, Waltman and van
+Eck~\cite{leiden} introduced Leiden and proved the separation and
+asymptotic guarantees used here. For CPM, Felipe, Avrachenkov and
+Menasch\'e~\cite{fam} analyze individual incentives and stability
+via hedonic games.
+
+The closest graph examples we found are due to Brandes et al.\
+\cite[Theorems 5.1 and 5.5]{brandes}. With suitable ties, greedy
+agglomeration on two cliques joined by a matching can return zero
+against an optimum approaching $1/2$. This is exactly the
+two-column grid in Section~\ref{grid}. Their separate construction
+for arbitrary ties gives a lower bound of two on the ratio of
+optimum to greedy score. They also point out the role of early
+high-degree to low-degree merges. We use these precedents explicitly.
+Our added row vertices force every local order, and the signed
+subset inequalities control all later Leiden refinements. Growing
+the number of columns makes the optimum approach one.
+
+The gap here compares two values of the same objective.
+The resolution limit of Fortunato and Barth\'elemy~\cite{fb} concerns
+which communities that objective can resolve, even at an optimum.
+Dinh, Li and Thai~\cite{dlt} study approximation hardness. Their
+unweighted reduction allows parallel edges. Kawase, Matsui and
+Miyauchi~\cite{kmm} give an additive approximation algorithm with
+error at most $0.4209$. Aref, Mostajabdaveh and Chheda~\cite{amc}
+and Aref and Mostajabdaveh~\cite{am} compare heuristic scores
+with exact optima empirically. Our results quantify a worst case for
+a specified algorithm on simple graphs. They give no estimate of
+the frequency of such inputs in applications.
 
 The correlation clustering formulation of Veldt, Gleich and
 Wirth~\cite{vgw} assigns cost $1-\gamma$ to each separated edge and
@@ -1246,7 +1314,7 @@ Theorem~\ref{all} still rules out a constant lower bound. This proves
 the insertion assertion of Theorem~\ref{mainC}.
 
 \section{The sharp modularity constant}\label{mod}
-Modularity changes the penalty with the endpoint degrees.
+We use the degree penalty of~\cite{ng,rb}.
 Even on regular graphs, where the move comparisons reduce to CPM,
 the additive normalization matters for the approximation ratio.
 For resolution $\rho>0$ let
@@ -1269,7 +1337,9 @@ For $0<\rho<1$ the upper examples can be chosen with every
 partition-changing subset move strictly losing.
 \end{theorem}
 \begin{proof}
-Write $x_C=\operatorname{vol}C/(2m)$. Since merging cannot help,
+Write $x_C=\operatorname{vol}C/(2m)$. The nonpositive adhesion
+condition of~\cite[Eq.~(18) and property 3]{rb} for a pair of blocks follows
+here from separation alone. In our normalization this says
 $E(C,D)/m\le2\rho x_Cx_D$ for distinct blocks. Summing over unordered
 pairs bounds the fraction of cut edges by
 $\rho(1-\sum_C x_C^2)$. Subtracting this from one and then
@@ -1318,7 +1388,8 @@ The row and column scores are
 In particular $1-\rho\le R\le1-\rho+2/d$ and $C\ge1-2\rho/k$.
 Since $C\le Q_\rho^*\le1$, we obtain $R/Q_\rho^*\to1-\rho$.
 
-For $\rho=1$ use the ordinary grid. Its degree is $a+b-2$ and
+For $\rho=1$ use the ordinary grid, generalizing the matched
+cliques of~\cite[Theorem 5.1]{brandes}. Its degree is $a+b-2$ and
 $pa=(a+b-2)/b\ge1$. The rows are subset optimal with
 \[
  Q_1(P)=\frac{a-1}{a+b-2}-\frac1b,\qquad
@@ -1333,11 +1404,407 @@ degree $3(a-1)t$. At $\rho=(2a-1)/3$ its effective penalty is
 $1-1/a$, so its row modularity is zero and its optimal column
 modularity is $1/(3a)$. This includes resolution one at $a=2$.
 
+\section{Modularity from singletons, for every order}\label{det}
+In this section each local visit uses a best strictly improving
+move as in Algorithm A.2 of~\cite{leiden}. All choices among tied
+maximizers are allowed. A covering sequence visits every vertex at
+least once, in any order and with arbitrary repetitions. Use
+\[
+ M=2m,\qquad \lambda=\rho/M,\qquad
+ w_{uv}=A_{uv}-\lambda d_ud_v,
+ \qquad Q_\rho(P)=M^{-1}\sum_{C\in P}\sum_{u,v\in C}w_{uv}.
+\]
+Here $A$ is the adjacency matrix and $d_u$ the degree. The diagonal
+is included. It cancels from moves. A transfer of $S\subseteq C$
+to $Y$ changes $Q_\rho$ by
+$2\{w(S,Y)-w(S,C\setminus S)\}/M$. Thus we compare the offers from
+the blocks after removing $S$, including the remainder of $C$
+(staying) and the empty set (a fresh block). This is the adhesion
+calculation of Reichardt and Bornholdt~\cite[(18)]{rb}. The degree
+substitution and the rule for inherited labels are those of
+\cite[Appendix A]{leiden}.
+
+\subsection{Forcing a partition into cliques}
+\begin{lemma}\label{preferred}
+Partition the vertices into cliques, each with a designated vertex
+called its hub. The hubs have degree $t$, their only neighbors are
+the $t$ other vertices of their own cliques, and every other vertex
+has the same degree $d>t$. Between two cliques the edges form a
+partial matching. If $0<\lambda d^2<1$, every covering sequence
+from singletons ends at the clique partition.
+\end{lemma}
+\begin{proof}
+Maintain the invariant that every block stays inside one clique and
+every nonsingleton contains its hub. In its own clique, a nonhub
+receives at least $1-\lambda dt$ from the block of its hub, excluding
+itself. All the other blocks there are singletons. Any block in any
+other clique contains at most one neighbor. Thus every alternative
+offer is at most $1-\lambda d^2<1-\lambda dt$. A nonhub joins the
+hub at its first visit if still separate and never leaves it.
+
+A singleton hub can choose any member of its own clique, all still
+singletons. An attached hub can at best tie its current offer by
+changing blocks. Thus every change attaches a singleton and preserves
+the invariant. Induction over the visits proves the claim.
+\end{proof}
+
+\subsection{One extra vertex per row}
+Begin with $b$ rows and $a$ columns, $a,b\ge2$. Make every row and
+every column a clique. Add one hub per row, adjacent just to its $a$
+ordinary vertices. Write $R$ for the rows with their hubs and $C$
+for the ordinary columns with all hubs in a separate block.
+The auxiliary block makes $C$ an especially simple lower bound on the
+optimum. Figure~\ref{fig:hub} illustrates the first choices.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1.08cm,y=1.04cm]
+\foreach \q in {0,6}{
+  \begin{scope}[shift={(\q,0)}]
+  \foreach \j in {0,1,2}{
+    \foreach \i/\k in {0/1,0/2,1/2}{
+      \draw[black!29,line width=.6pt] (\j,\i) to[bend left=13] (\j,\k);
+    }
+  }
+  \foreach \i in {0,1,2}{
+    \draw[ink!70] (0,\i)--(2,\i);
+    \draw[ink!70] (0,\i) to[bend right=17] (2,\i);
+    \draw[warm,thick] (0,\i) to[bend left=17] (3.15,\i);
+    \draw[warm,thick] (1,\i) to[bend right=18] (3.15,\i);
+    \draw[warm,thick] (2,\i)--(3.15,\i);
+    \ifnum\q=6
+      \draw[ink,rounded corners=7pt] (-.27,\i-.4) rectangle (3.43,\i+.45);
+    \fi
+    \foreach \j in {0,1,2}{\filldraw[fill=ink,draw=white] (\j,\i) circle (3.7pt);}
+    \filldraw[fill=warm,draw=white] (3.02,\i-.145) rectangle (3.28,\i+.145);
+  }
+  \end{scope}
+}
+\node[font=\small] at (1.58,-.88) {Singleton start};
+\node[font=\small] at (7.58,-.88) {After one covering sequence};
+\draw[->,thick] (3.9,1)--(5.2,1);
+\end{tikzpicture}
+\caption{The $3$ by $3$ example. At resolution one, each ordinary
+vertex (circle) offers $1-25/54$ to an adjacent ordinary singleton
+and $1-15/54$ to its own hub (square). The preference holds at every
+size. The large quality gap requires taller grids.}\label{fig:hub}
+\end{figure}
+
+\begin{theorem}\label{windowdet}
+Set $d=a+b-1$ and $M=ab(a+b)$. Throughout the interval
+\begin{equation}\label{robustwindow}
+             \frac b d<\rho<\frac{M}{d^2},
+\end{equation}
+every covering sequence from singletons gives $R$. Every
+partition-changing subset transfer then strictly decreases quality.
+All later local phases keep $R$ under every choice of refinement.
+Moreover
+\begin{equation}\label{hubval}
+ Q_\rho(R)=\frac{a+1}{a+b}-\frac{\rho}{b},\qquad
+ Q_\rho^*\ge Q_\rho(C)\ge \frac{b-1}{a+b}-\frac{\rho}{a}.
+\end{equation}
+The graph has vertex connectivity $a$ and diameter three.
+\end{theorem}
+\begin{proof}
+The degrees are $d$ and $a$. Each row has volume
+$U=a(d+1)=M/b$. The upper endpoint of~\eqref{robustwindow}
+gives Lemma~\ref{preferred}, with the rows as cliques. All distinct
+pairs in one row have positive weight. Into another full row, a
+nonhub has offer $1-\rho d/b<0$, and a hub has offer $-\rho a/b<0$.
+Sum over any moving set. A proper nonempty split has strictly positive
+cost, and moving even a whole row to another row strictly loses.
+Lemma~\ref{aggregate} now applies at every level.
+
+The rows keep $ba(a+1)$ directed edges and have equal volumes.
+The columns keep $ab(b-1)$ directed edges. Each block of $C$ has
+volume at most $M/a$, so the normalized squared volumes sum to at
+most $1/a$. This proves~\eqref{hubval}. Deleting fewer than $a$
+vertices leaves one column untouched. Surviving vertices can use
+this column to reach each other in at most three steps. Hubs in
+distinct rows have distance three, and deleting the neighbors of
+one hub isolates it.
+\end{proof}
+
+\begin{corollary}\label{everyorder}
+For every fixed $\rho\ge1$ and every $\eps>0$, there are connected
+simple unweighted graphs of arbitrarily large vertex connectivity
+on which all choices give the same persistent partition $R$, with
+\[
+ 0<Q_\rho(R)<\eps Q_\rho^*,\qquad
+ Q_\rho^*-Q_\rho(R)>1-\eps.
+\]
+\end{corollary}
+\begin{proof}
+Take $b=a^2$ and $a\ge2\rho$. Then $b/d<1$ and
+$\rho(a+b)\le ab$, which implies $\rho d^2<M$. Formula~\eqref{hubval}
+gives
+\[
+ Q_\rho(R)=1/a-\rho/a^2,\qquad Q_\rho^*\ge1-(1+\rho)/a .
+\]
+Take $a$ arbitrarily large. At $\rho=1$ the window in fact covers
+every $a,b\ge2$ since $ab\ge a+b$. For fixed $a$,
+\[
+ Q_1(R)=\frac{a(b-1)}{b(a+b)}<\frac{a(a+1)}n,
+ \qquad n=(a+1)b.
+\]
+Thus even an inverse-linear ratio is possible with the optimum
+bounded away from zero. Alternatively, taking $b=2^a$ gives ratio
+$O((\log n)^2/n)$ while the optimum tends to one.
+\end{proof}
+
+A completed iteration exists. In a row all distinct pairs have
+positive weight, so the refinement in lines 34--39 of Algorithm A.2
+can merge the row one vertex at a time. The resulting quotient is
+already stationary.
+
+There are exactly $ab$ changes in the initial phase, one per decrease
+in the number of blocks. The initial permutation already covers the
+vertices. Thus any later queue entries are harmless. No number of
+independent restarts on the same graph improves the best score. These
+arguments apply also to a Louvain procedure using the same best visits
+and aggregating whole blocks. They require neither a probability law
+for the choices nor an assumption of eventual convergence to some
+unspecified local optimum.
+
+\subsection{The exact optimum on tall grids}
+\begin{proposition}\label{exacthub}
+At $\rho=1$ and $b\ge8a$, an optimum consists of the $a$ intact
+ordinary columns with the $b$ hubs distributed as evenly as possible
+among them. If $h_j\in\{\lfloor b/a\rfloor,\lceil b/a\rceil\}$
+are the hub counts, with sum $b$, then
+\[
+ Q_1^*=\frac{ab(b-1)+2b}{M}
+          -\frac{\sum_{j=1}^a(bd+ah_j)^2}{M^2}.
+\]
+For $a\mid b$ this is $(b-1+2/a)/(a+b)-1/a$.
+\end{proposition}
+\begin{proof}
+Compare the signed sum on unordered distinct pairs with the value
+for intact columns and singleton hubs. Put
+$p=d^2/M$, $c=ad/M$, $q=a^2/M$, and $\delta=1-bc=1/(a+b)$.
+For any candidate partition let $x_{Bj}$ count the ordinary vertices
+of column $j$ in block $B$, and put
+$F=\sum_{B,j}x_{Bj}(b-x_{Bj})$.
+Lost vertical pairs cost $(1-p)F/2$. Two columns with counts $x,y$
+in the same block contribute at most
+\[
+ \min(x,y)-pxy\le\frac{x(b-x)+y(b-y)}{2b}.
+\]
+Indeed $bp\ge1$, and after replacing $p$ by $1/b$ the slack is
+$|x-y|(b-|x-y|)/(2b)$. Sum over column pairs to obtain
+$(a-1)F/(2b)$. With $h$ hubs in the block the contribution from a
+column of size $x$ is at most
+$\min(x,h)-cxh\le x(1-cx)=\delta x+cx(b-x)$, by considering
+$h\le x$ and $h\ge x$. Hub pairs contribute nonpositively.
+Thus the total gain is at most
+\[
+ \delta ab-\tfrac12\big(1-p-(a-1)/b-2c\big)F .
+\]
+Here $p\le1/a+1/b$ and $c\le1/b$, so the coefficient in parentheses
+is at least $1/4$. Splitting even one column gives $F\ge2(b-1)$
+and a strictly negative gain. With intact columns, merging two costs
+$pb^2-b>a$ since $d\ge b$ and $b\ge8a$, whereas the entire possible
+hub gain is at most $\delta ab<a$.
+
+It remains to allocate hubs. Separate any block consisting only
+of hubs into singletons. Adding the next hub to a column already
+holding $h$ gives $\delta-qh=q(b/a-h)$. Each successive gain is
+smaller. All $b$ hubs can be placed with positive gain by filling a
+least occupied column each time, and exchanging a hub between
+columns whose counts differ by at least two strictly improves the
+value. Counting edges and volumes gives the formula.
+\end{proof}
+
+\subsection{Reaching the sharp bound below resolution one}\label{subunit}
+For $\rho<1$, a tall grid eventually violates the lower inequality
+of~\eqref{robustwindow}. To correct this, replace each ordinary grid
+point by a clique. A local phase first finds these cliques. We will
+control later moves even if a refinement splits them arbitrarily.
+
+\begin{theorem}\label{detlow}
+Fix $0<\rho<1$. There is a sequence of connected simple unweighted
+graphs on which the first completed Leiden iteration from singletons
+gives the same strictly subset optimal rows for every visit order,
+tie choice and refinement. Along this sequence $Q_\rho(R)\to1-\rho$
+and $Q_\rho^*\to1$. The vertex connectivity tends to infinity.
+\end{theorem}
+
+\begin{proof}
+Fix an integer $a\ge16$. Let $b=2aL+1$ and send the integer $L$
+to infinity. All implicit constants until the final limit may depend
+on $a$ and $\rho$. Write
+\[
+ \beta=1-8/a,\qquad
+ t=a\left\lceil\frac ba\left(\frac1\rho-1+\frac9a\right)\right\rceil,
+ \qquad T=t+1.
+\]
+Use $b$ rows and $a$ columns of cells. Each cell is a clique on $t$
+numbered vertices and one private hub. In each row join equal
+numbers between every pair of cells. In each column use the same
+rule between rows with the following omissions. Divide the numbers
+into $a$ equal groups indexed modulo $a$. If the cyclic distance
+between two rows is $r$, omit groups $r,r+1,\ldots,r+7$ modulo $a$.
+There are $\beta t$ matching edges per pair of cells in a column.
+Each distance $1,\ldots,aL$ occurs twice at each row. Each number
+therefore loses $16L$ possible neighbors. Each ordinary vertex has
+degree $d=t+a-1+\beta(b-1)$, and each hub has degree $t$.
+Even after fewer than $\beta t$ deletions each cell stays connected
+and every matching has a surviving edge, so the graph stays connected.
+
+Let $U=t(d+1)$ be one cell's volume and $V=aU$ one row's volume.
+Then $M=bV$, $t=\Theta(b)$, and
+\begin{equation}\label{celllimits}
+ \lambda d V=\rho d/b\longrightarrow 1+\rho/a,\qquad
+ pT\longrightarrow(1+\rho/a)/a,\qquad p=\lambda d^2 .
+\end{equation}
+In particular $1<\lambda d V<1+2/a$, $pT<2/a$ for large $L$.
+Lemma~\ref{preferred} forces the cell partition at the first local
+phase.
+
+\medskip\noindent\textit{Concentration in a row.}
+At each later level, a moving aggregate vertex represents a set
+$S$ inside a current block. Its offers are sums of original pair
+weights. Refinement alone preserves the partition on the original
+vertices because the new initial labels are inherited. Consider
+the state immediately before a hypothetical first move to a block
+in another row. Each row's internal signed sum over pairs in a common
+block has only increased since the cell partition, as all changes
+so far have been inside rows. Use unordered distinct pairs here.
+
+Each separated pair of vertices from one cell costs at least
+$1-p>1/2$. At most $\binom a2 t$ horizontal edges per row can pay
+for these losses. If the largest intersection of a cell with a block
+has size $T-r$, and the intersection sizes are $n_i$, the number of
+separated pairs in the cell is
+$\sum_i n_i(T-n_i)/2\ge Tr/2$. Hence
+\begin{equation}\label{concentration}
+            r\le K:=4\binom a2 .
+\end{equation}
+In particular, for $T>2K$ each cell has a unique block containing
+all but at most $K$ of its vertices. Call this its main block.
+
+\medskip\noindent\textit{Comparison with a local target.}
+Write $s=|S|>0$ and $s_j$ for its counts in the cells of its row.
+An outside block can offer at most $s$ since each vertex has at
+most one link to any other row. The penalty to any target within
+the row is at most $\lambda dVs<2s$. For cell $j$ consider its
+main block with $S$ removed. It is an available target, possibly
+the remainder of the source block. It contains at least
+$T-s_j-K$ other vertices of this cell. Its offer is at least
+\[
+                  s_j(T-s_j-K)-2s .
+\]
+Let $B=K+10a$. If $B\le s_j\le T-B$, the concave quadratic
+$s_j(T-s_j-K)$ is at least $(T-B)(B-K)>3aT$ for large $T$.
+The local offer beats $s$. Thus each cell is small ($s_j<B$)
+or large ($s_j>T-B$). If all are small, $s<aB$ and a nonempty
+cell gives the same contradiction for large $T$.
+
+If all cells are large, $S$ omits only $O(1)$ vertices of its row.
+Then $\lambda d\operatorname{vol}S=\lambda dV-O(p)>1$.
+Every vertex in another row with a link to $S$ has degree $d$ and
+at most one such link. All other vertices have positive degree and
+no link. Thus every occupied external offer is negative and loses
+to the empty target.
+
+Finally suppose both types occur. Then $s\ge T-B$.
+Each large cell sends at most $\beta t$ edges to any other row,
+so every external offer is at most $\beta s+O(1)$.
+Choose a small cell and take its main block with $S$ removed, say
+$H$. Let $k\ge1$ count the small cells whose main block is this
+same block before removal. For each such cell, the horizontal
+matchings from the large cells supply at least $s-O(1)$ edges
+between $S$ and $H$. Indeed there are only $O(1)$ selected vertices
+in small cells, only one hub per large cell, and at most $B+K$
+missing partners per matching. These contributions are disjoint.
+If $k=1$, then $\operatorname{vol}H\le U+O(d)$ by
+\eqref{concentration} and the bounded remainders of large cells.
+The penalty is at most $2s/a+O(1)$, since $ps=O(1)$.
+If $k\ge2$, use the whole row to bound the penalty by $(1+2/a)s$.
+In either case the local offer is at least
+$(1-2/a)s-O(1)$, strictly greater than $(1-8/a)s+O(1)$.
+All estimates hold uniformly over the histories. This excludes a
+first move to another row, including one by an arbitrary piece of
+a refined block.
+
+\medskip\noindent\textit{Identification and persistence.}
+The rows themselves are strictly subset optimal. A vertex sends
+a negative signed sum into each other whole row by
+$\lambda d V>1$ for ordinary vertices and by absence of links for
+hubs. To see that every nontrivial cut inside a row is positive,
+give every pair the larger penalty $p$. With cell counts $s_i$ on one
+side, set $D_0=\sum_i s_i(T-s_i)$. Temporarily add the missing
+hub-to-hub edge to each horizontal matching. The cut calculation of
+Theorem~\ref{modthm}, now with $a$ cells of size $T$, gives after
+removing the added edges at least
+\[
+          (1-p-(a-1)/T)D_0-\binom a2 .
+\]
+If $D_0>0$ then $D_0\ge T-1$ and this is positive for large $T$.
+If $D_0=0$, each pair of separated cells contributes at least
+$t-pT^2>0$.
+
+A completed Leiden iteration gives a separated partition
+\cite[Theorem 4 and Appendix A]{leiden}. At the terminating level every
+block consists of a single aggregate vertex. The queue rule ensures
+that no profitable pairwise merge remains. A proper subdivision of a row
+cannot be separated. The positive cut between one block of that row
+and the rest is the sum of its offers to the other blocks of the row.
+Some merge would improve the score. Thus the output consists of
+the rows, and Lemma~\ref{aggregate} ensures persistence.
+
+To see that completion is possible, choose a refinement that
+contracts each cell to a vertex. All within-cell pairs have positive
+weight. Two cells of one row then have signed weight
+$t-\lambda U^2\ge t-pT^2>0$. Thus every later block, being a union
+of cells in a row, can also be contracted in full by successively
+joining its vertices. These are eligible refinement choices under
+lines 34--39 of Algorithm A.2. Each nonterminal level strictly
+reduces the number of vertices.
+
+\medskip\noindent\textit{Quality.}
+The rows lose just the vertical edges and the columns lose just the
+horizontal edges. Both have equal volumes within their partitions.
+Consequently
+\[
+ Q_\rho(R)=1-\frac{\beta(b-1)}{d+1}-\frac\rho b,
+ \qquad Q_\rho^*\ge1-\frac{a-1}{d+1}-\frac\rho a .
+\]
+For fixed $a$, the row score tends to
+$1-(1-8/a)/(1/\rho+1/a)$ and the column score tends to $1-\rho/a$.
+Let $a$ tend to infinity, choosing $L$ sufficiently large for each
+$a$ that the preceding strict comparisons hold and the two scores
+are within $1/a$ of these limits. This proves the theorem.
+\end{proof}
+
+\begin{corollary}\label{sharpalg}
+For each $0<\rho\le1$, over connected simple unweighted graphs
+with positive optimum, the sharp infimum of the ratio from singletons
+is $1-\rho$ and the sharp supremum of the additive loss is $\rho$.
+Both statements hold even if one chooses the best outcome over all
+orders, ties and refinements of completed iterations.
+\end{corollary}
+\begin{proof}
+Separation gives $Q_\rho\ge1-\rho$ by the first calculation in
+Theorem~\ref{modthm}, and $Q_\rho^*\le1$. For sharpness apply
+Corollary~\ref{everyorder} at one and Theorem~\ref{detlow} below one.
+\end{proof}
+
 \section{Open questions}\label{open}
 Theorem~\ref{mainA} determines the order of the worst stable ratio
 uniformly in size and resolution. Theorem~\ref{mainB} shows that
 the probability of reaching a poor stable partition can tend to one.
-The distinction leaves three quantitative questions.
+Theorem~\ref{mainD} gives sharp algorithmic constants for modularity.
+We highlight four remaining questions.
+
+\smallskip
+\noindent\textit{Regular modularity examples.}
+At resolution one the hub construction uses unequal degrees to force
+the first choices. On a connected regular graph, can the best
+singleton-start run over all orders, ties and refinements have
+modularity tending to zero while the optimum tends to one?
+The regular stable examples in Section~\ref{mod} leave reachability
+under favorable choices unresolved.
 
 \smallskip
 \noindent\textit{Random starts.}
@@ -1375,8 +1842,8 @@ checks below are independent of the proofs.
 
 \subsection{Scope of the formal proofs}
 The recorded build uses Lean~4.26.0 and the pinned Mathlib revision.
-All $23$ modules build in a fresh output directory with warnings
-treated as errors. The dependency audit covers $161$ named lemmas
+All $29$ modules build in a fresh output directory with warnings
+treated as errors. The dependency audit covers $231$ named lemmas
 and theorems and reports only \texttt{propext}, \texttt{Classical.choice}
 and \texttt{Quot.sound}. General pair sums count both orientations,
 so the formal score is $2H$. The grid calculation uses $2aH$.
@@ -1407,9 +1874,46 @@ modularity cut and parameter bounds. The strict cycle modification,
 the projection argument, the use of the external discrepancy theorems,
 the realization of the regular graphs and the asymptotic passages are
 paper arguments.
+\item \textit{Deterministic modularity.}
+\texttt{Visits} verifies the exact move difference with diagonal
+terms, existence of finite visits and induction over arbitrary lists.
+\texttt{HubGrid}, \texttt{Deterministic} and \texttt{Extremal}
+check the graph, degrees, normalized scores, strict transfers,
+all covering orders, stationary quotient runs and paths after
+deletions. \texttt{Resolution} derives the volume formula from
+adjacency sums and proves both bounds from separation. Its theorem
+\texttt{deterministic} quantifies over $\rho\ge1$, a positive tolerance
+and a size threshold. It constructs a graph and a maximizing labeling
+and proves the ratio and gap against this optimum for all covering
+runs. The tall-grid optimum proof uses formal pair, attachment,
+split-loss and balanced-score calculations. The summation over
+profiles and optimal assignment argument are on paper.
+\texttt{Cells} proves the partial-matching first phase, the separated
+refinement criterion and several finite concentration and offer
+estimates. The cyclic construction, application of those estimates
+over all later levels below resolution one, and limiting argument
+in Theorem~\ref{detlow} are on paper.
 \end{itemize}
 
 \subsection{Enumeration and simulation}
+An independent exact-arithmetic check explores all reachable
+partitions on six hub grids at resolution one, with $(a,b)$ equal
+to $(2,3)$, $(2,4)$, $(2,5)$, $(3,3)$, $(3,4)$ or $(4,3)$. It considers every visit
+and every maximizing strict transition, omitting repeated self-loops.
+All $10{,}048$ states lead only to the predicted rows. It also checks
+two other resolutions, the strict subset inequalities and the
+cyclic omission counts. A separate check certifies the exact optima
+for $(2,16)$, $(2,17)$, $(3,24)$ and $(3,25)$ by enumerating $858{,}346$ block
+profiles. For reproducibility, in the notation of
+Proposition~\ref{exacthub} put $r=\lfloor b/a\rfloor$. For each
+profile $(x_1,\ldots,x_a,h)$ the check bounds its gain over the
+column and singleton baseline, using the matching upper bounds
+and charging half of each lost vertical pair to each endpoint.
+The bound is at most
+$(\delta-rq)h+q\binom{r+1}2\sum_j x_j/b$.
+Summation gives exactly the balanced allocation's gain.
+
+
 For every nonempty labeled graph on two through five vertices we
 enumerated all partitions at resolutions $1/4,1/2,2/3,9/10$.
 Of $216{,}712$ cases, $13{,}941$ passed uniform density and separation.
@@ -1448,7 +1952,19 @@ $B$ & $L$ & $\gamma$ & Event probability & Event observed & Stars obtained\\
 \end{tabular}
 \end{table}
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
+\bibitem{am} S. Aref and M. Mostajabdaveh,
+\emph{Analyzing modularity maximization in approximation, heuristic,
+and graph neural network algorithms for community detection},
+Journal of Computational Science \textbf{78} (2024), article 102283. \doi{10.1016/j.jocs.2024.102283}.
+\bibitem{amc} S. Aref, M. Mostajabdaveh, and H. Chheda,
+\emph{Heuristic modularity maximization algorithms for community detection
+rarely return an optimal partition or anything similar},
+Computational Science -- ICCS 2023, Springer, 2023. \arx{2302.14698}.
+\href{https://doi.org/10.1007/978-3-031-36027-5_48}{\textup{doi:}10.1007/978-3-031-36027-5\_48}.
+\bibitem{louvain} V. D. Blondel, J.-L. Guillaume, R. Lambiotte, and E. Lefebvre,
+\emph{Fast unfolding of communities in large networks},
+J. Stat. Mech. Theory Exp. (2008), P10008. \doi{10.1088/1742-5468/2008/10/P10008}.
 \bibitem{brandes} U. Brandes, D. Delling, M. Gaertler, R. G\"orke,
 M. Hoefer, Z. Nikoloski, and D. Wagner,
 \emph{On modularity clustering}, IEEE Trans. Knowl. Data Eng.
@@ -1458,9 +1974,30 @@ S. Yan, and H. Zhang, \emph{Combinatorial correlation clustering},
 Proc. 56th Annual ACM Sympos. Theory Comput., ACM, 2024,
 1617--1628. \doi{10.1145/3618260.3649712}. Lemma numbering follows
 \arx{2404.05433}.
+\bibitem{dlt} T. N. Dinh, X. Li, and M. T. Thai,
+\emph{Network clustering via maximizing modularity: approximation
+algorithms and theoretical limits}, Proc. IEEE Int. Conf. Data Mining,
+2015, 101--110. \doi{10.1109/ICDM.2015.139}. \arx{1602.01016}.
+\bibitem{fam} L. L. Felipe, K. Avrachenkov, and D. S. Menasch\'e,
+\emph{From Leiden to Pleasure Island: the Constant Potts Model for
+community detection as a hedonic game}, \arx{2509.03834}.
+\doi{10.1016/j.physa.2025.130989}.
+\bibitem{fb} S. Fortunato and M. Barth\'elemy,
+\emph{Resolution limit in community detection}, Proc. Natl. Acad. Sci. USA
+\textbf{104} (2007), 36--41. \doi{10.1073/pnas.0605965104}.
 \bibitem{jty} O. Janzer, I. Tomon, and F. Yip,
 \emph{Tight bounds for positive discrepancy via eigenvalues},
 preprint, 2026, \arx{2609.37961}.
+\bibitem{kmm} Y. Kawase, T. Matsui, and A. Miyauchi,
+\emph{Additive approximation algorithms for modularity maximization},
+J. Comput. System Sci. \textbf{117} (2021), 182--201.
+\doi{10.1016/j.jcss.2020.11.005}.
+\bibitem{ng} M. E. J. Newman and M. Girvan,
+\emph{Finding and evaluating community structure in networks},
+Phys. Rev. E \textbf{69} (2004), 026113. \doi{10.1103/PhysRevE.69.026113}.
+\bibitem{rb} J. Reichardt and S. Bornholdt,
+\emph{Statistical mechanics of community detection},
+Phys. Rev. E \textbf{74} (2006), 016110. \doi{10.1103/PhysRevE.74.016110}.
 \bibitem{cpm} V. A. Traag, P. Van Dooren, and Y. Nesterov,
 \emph{Narrow scope for resolution-limit-free community detection},
 Phys. Rev. E \textbf{84} (2011), 016114. \doi{10.1103/PhysRevE.84.016114}.

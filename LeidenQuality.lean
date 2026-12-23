@@ -16,3 +16,6 @@ import LeidenQuality.Pools
 import LeidenQuality.Extensions
 import LeidenQuality.Incidence
 import LeidenQuality.Aggregate
+import LeidenQuality.Extremal
+import LeidenQuality.Cells
+import LeidenQuality.Resolution
