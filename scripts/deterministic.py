@@ -31,12 +31,25 @@ def check(a, b, resolution=F(1)):
 
     assert Q(row) == F(a+1, a+b) - resolution/b
     assert Q(col) >= F(b-1, a+b) - resolution/a
+    U = a*(a+b)
+    D = a+b-1
+    low, high = F(a*M, U*U), F(a*M, D*(U-D))
+    gains = []
     for C in row:
         for size in range(1, len(C)+1):
             for S in combinations(C, size):
                 cost = cut(S, set(C)-set(S))
-                assert cost > 0 or size == len(C) and cost == 0
-                assert all(cut(S, T) < cost for T in row if T != C)
+                if size < len(C):
+                    gains.append(-cost)
+                gains.extend(cut(S, T)-cost for T in row if T != C)
+    assert (max(gains) < 0) == (low < resolution < high)
+    assert (max(gains) <= 0) == (low <= resolution <= high)
+    hub_offer = den*M - num*D*a
+    ordinary_offer = den*M - num*D*D
+    # The next ordinary vertex joins precisely while the marginal offer is positive.
+    cap = sum(hub_offer + k*ordinary_offer > 0 for k in range(a))
+    assert (cap == a) == (resolution < high)
+    assert resolution != high or cap == a-1
 
     # Every visit at every reachable partition, including revisits.
     # Suppress only self-loops. No use of the predicted hub preference.
@@ -54,7 +67,6 @@ def check(a, b, resolution=F(1)):
                 offers = [sum(W[x][y] for y in T if y != x) for T in P] + [0]
                 best = max(offers)
                 if best <= offers[i]:
-                    assert len(C) > 1
                     continue
                 assert len(C) == 1 and best > 0
                 changed = True
@@ -68,8 +80,22 @@ def check(a, b, resolution=F(1)):
                     transitions += 1
         if not changed:
             terminals.add(P)
-    assert terminals == {row}
-    assert len(seen) == 2**(a*b)
+    def sizes(P):
+        attached = [0]*b
+        for block in P:
+            if len(block) == 1:
+                continue
+            i = pos[block[0]][0]
+            assert all(pos[x][0] == i for x in block)
+            assert i*(a+1)+a in block
+            attached[i] = len(block)-1
+        return attached
+
+    assert all(max(sizes(P)) <= cap for P in seen)
+    assert all(sizes(P) == [cap]*b for P in terminals)
+    assert (terminals == {row}) == (resolution < high)
+    assert len(seen) == sum(comb(a, j) for j in range(cap+1))**b
+    assert len(terminals) == comb(a, cap)**b
     print(f'{a:2d} {b:2d} {str(resolution):>5s} {len(seen):6d} {transitions:7d} '
           f'{str(Q(row)):>9s} {str(Q(col)):>11s}')
     return len(seen)
@@ -125,6 +151,16 @@ if __name__ == '__main__':
     print(' a  b   rho states   moves     Q_row       Q_col')
     total = sum(check(a, b) for a, b in [(2, 3), (2, 4), (2, 5), (3, 3), (3, 4), (4, 3)])
     print('Total states at resolution one:', total)
+    # Probe both sides of each stability boundary and the endpoints.
+    for a, b in ((2, 2), (2, 3), (3, 3), (3, 4)):
+        D, U = a+b-1, a*(a+b)
+        low, high = F(a*b, U), F(a*b*U, D*(U-D))
+        for resolution in (low/2, low, (low+high)/2, (F(b*U, D*D)+high)/2, high, high*2):
+            check(a, b, resolution)
+        # At a zero marginal, a tied singleton stays put.
+        for k in range(a):
+            boundary = F((k+1)*b*U, D*(a+k*D))
+            check(a, b, boundary)
     check(3, 4, F(4, 5))
     check(3, 4, F(3, 2))
     print(' a  b profiles            Q_opt')

@@ -1,4 +1,8 @@
-import LeidenQuality.HubGrid
+module
+
+public import LeidenQuality.HubGrid
+
+@[expose] public section
 
 /-! Resolution windows, normalized modularity and quantified all-order failures. -/
 noncomputable section
@@ -15,7 +19,7 @@ theorem window (ha : 2 ≤ (a:ℝ)) (hb : 2 ≤ (b:ℝ))
   have hm := mass_pos ha hb
   have hp : 0 < ρ := by linarith
   have hd : 0 < D a b := by unfold D; linarith
-  refine ⟨ha,hb,div_pos hp hm,?_,?_⟩
+  refine ⟨⟨ha,hb,div_pos hp hm,?_⟩,?_⟩
   · rw [div_mul_eq_mul_div,div_mul_eq_mul_div,div_lt_iff₀ hm,one_mul]
     have hlt : D a b < (a+b:ℝ) := by unfold D; linarith
     calc
@@ -56,7 +60,7 @@ theorem upper {L : Type} [DecidableEq L] (ha : 2 ≤ (a:ℝ)) (hb : 2 ≤ (b:ℝ
   have hm := mass_pos ha hb
   rw [Q,div_le_iff₀ hm,one_mul]
   conv_rhs => rw [← mass]
-  have hd : ∀ x : Pt a b, 0 ≤ deg x := fun x => (dbounds (standard ha hb) x).1.le
+  have hd : ∀ x : Pt a b, 0 ≤ deg x := fun x => (dbounds (standard ha hb).toPositive x).1.le
   refine sum_le_sum fun x _ => sum_le_sum fun y _ => ?_
   rw [keep]
   split
@@ -77,12 +81,12 @@ theorem all_orders (hw : Window a b (ρ / M a b))
     {us : List (Pt a b)} (cover : ∀ u, u ∈ us) (run : Local.Run (W (ρ / M a b)) p us z) :
     (∀ x y, z x = z y ↔ row x = row y) ∧
     Q ρ z = (a+1:ℝ)/(a+b:ℝ) - ρ/b := by
-  have he := Local.forced (favoured hw) run init cover
+  have he := Local.forced (favoured hw.toPositive).leads run init cover
   exact ⟨he, by rw [Q, Local.score_same _ he, ← Q, row_quality hw.ha hw.hb]⟩
 
 theorem exists_run {l : ℝ} (hw : Window a b l) (us : List (Pt a b)) :
     ∃ z, Local.Run (W l) id us z := by
-  apply Local.run_exists (favoured hw)
+  apply Local.run_exists (favoured hw.toPositive).leads
   intro x y h
   change x = y at h
   subst y
@@ -176,7 +180,7 @@ theorem arbitrarily_bad (hr : 1 ≤ ρ) (N : ℕ) {ε : ℝ} (ep : 0 < ε) :
   intro us
   refine ⟨exists_run hw us,?_⟩
   intro h z run L inst q hq
-  have same := Local.forced (favoured hw) run Function.injective_id h
+  have same := Local.forced (favoured hw.toPositive).leads run Function.injective_id h
   have heq : Q ρ z = Q ρ (row (a:=a) (b:=a^2)) := by
     unfold Q; rw [Local.score_same _ same]
   have hq' : 1/2 < Q ρ q := by linarith

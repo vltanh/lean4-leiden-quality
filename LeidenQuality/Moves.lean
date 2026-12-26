@@ -1,4 +1,8 @@
-import LeidenQuality.Base
+module
+
+public import LeidenQuality.Base
+
+@[expose] public section
 noncomputable section
 namespace Leiden
 open Finset
@@ -58,7 +62,7 @@ theorem floor {I : Type} [Fintype I] [DecidableEq I] (x : I → ℝ) (E : I → 
     · subst j; exact le_rfl
     · exact sub_nonpos.mpr (sep i j h)
   simpa only [sum_sub_distrib,← mul_sum,← sum_mul,edges,mass,mul_one,
-    sum_ite_eq,mem_univ,if_true] using e
+    sum_ite_eq,mem_univ,ite_true] using e
 
 /-- Cut in a perfect matching between two equal cells. -/
 theorem matching {s u t p e : ℝ} (ht : 0 < t) (hs : 0 ≤ s) (hs' : s ≤ t)

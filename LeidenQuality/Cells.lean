@@ -1,4 +1,8 @@
-import LeidenQuality.Deterministic
+module
+
+public import LeidenQuality.Deterministic
+
+@[expose] public section
 
 /-! The first phase on cliques joined by partial matchings, a stopping
 criterion, and finite estimates for the subunit resolution construction. -/
@@ -85,7 +89,7 @@ theorem first_phase (g : Cliques A R h) (ht : 0 < t) (hd : t < d)
     (hl : 0 < l) (hi : l*d*d < 1) {p z : V → L} (init : Function.Injective p)
     {us : List V} (cover : ∀ u, u ∈ us) (run : Local.Run (signed A R h t d l) p us z) :
     ∀ x y, z x = z y ↔ R x = R y :=
-  Local.forced (favoured g ht hd hl hi) run init cover
+  Local.forced (favoured g ht hd hl hi).leads run init cover
 
 /- A separated refinement of a strictly dense partition equals it. -/
 omit [DecidableEq V] in
@@ -124,7 +128,7 @@ theorem stopping [Fintype L] {W : V → V → ℝ} {p : V → L}
           rw [eq]; exact sep _ _ he
         simp [not_nonempty_iff_eq_empty.mp hn,cut]
     have sm := sum_le_sum (s:=univ) (fun j _ => hle j)
-    simp only [sum_ite_eq,mem_univ,if_true] at sm
+    simp only [sum_ite_eq,mem_univ,ite_true] at sm
     apply le_trans (le_of_eq ?_) sm
     unfold cut
     conv_rhs => rw [sum_comm]

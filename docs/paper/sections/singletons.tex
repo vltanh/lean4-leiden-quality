@@ -1,0 +1,155 @@
+\section{What Leiden can reach from singletons}\label{leaves}
+
+We use the pseudocode of Traag, Waltman and van Eck
+\cite[Algorithm A.2]{leiden}. Initially each vertex forms a block.
+The local phase processes a queue in first-in, first-out order,
+initialized by a uniform permutation. A vertex chooses a target of
+maximum gain and moves only if that gain is strictly positive.
+After a move, its neighbors outside the new block are appended if
+they are absent from the queue. The tie rule is arbitrary unless
+specified. We call a partition \emph{persistent} if no subsequent
+local phase, at any level or iteration, changes the partition of
+the original vertices. Statements about returned partitions assume
+that the iterations terminate.
+
+\begin{lemma}[Persistence under aggregation]\label{aggregate}
+Let $P$ be subset optimal and let $\mathcal R$ be any refinement of
+$P$. Use the pieces $U\in\mathcal R$ as aggregate vertices, with
+pair weights $\widehat w_{UT}=w(U,T)$ for $U\ne T$. Group aggregate
+vertices according to their old blocks in $P$. This partition of
+the aggregate vertices is subset optimal.
+\end{lemma}
+\begin{proof}
+The weight across two disjoint sets of pieces is the weight across
+their unions. Every subset transfer on the aggregate graph therefore
+has gain \eqref{move} for the corresponding unions in the original
+graph. This is nonpositive. Within-piece terms are constant during
+the transfer and do not enter the identity.
+\end{proof}
+In CPM the summed penalty between two pieces is
+$\gamma |U|\,|T|$, exactly the penalty for aggregate vertices with
+their original sizes. Leiden initializes each aggregate partition
+with the labels inherited from the unrefined blocks. Consequently,
+once a local phase produces a subset optimal partition, induction
+with Lemma~\ref{aggregate} proves persistence, independently of how
+the refinement chooses its pieces.
+
+\subsection{A clique with private leaves}
+\begin{theorem}\label{thm:leaves}
+Put $s=\lceil1/\gamma\rceil$, $r=s-1$ and
+$h=r-\gamma r(r+1)/2$. Give each of the $B$ vertices of a clique $L\ge r$
+private neighbors of degree one. With probability at least
+\begin{equation}\label{prob}
+ (1-r/(L+1))^B\ \ge\ 1-Br/(L+1)
+\end{equation}
+the first local phase produces one star with $r$ leaves per center and
+all remaining leaves as singletons. The result is subset optimal and
+persists at every later level and iteration. If $(1-\gamma)(B-r)\ge2h$,
+then on this event
+\[
+ H(P)=Bh,\qquad H^*=(1-\gamma)\binom B2,\qquad
+ \frac{H(P)}{H^*}=\frac{2h}{(1-\gamma)(B-1)} .
+\]
+The ratio formula assumes $B\ge2$.
+\end{theorem}
+\begin{proof}
+Require each center to be preceded by at least $r$ of its own leaves.
+Within each disjoint family the center's rank is uniform on $1,\ldots,L+1$.
+These relative orders are independent, as is seen by assigning
+independent continuous random priorities to all vertices. This gives
+the first expression in \eqref{prob}.
+
+Induct over the initial queue. Until a center moves, a fresh leaf can
+profit only by joining its owner. With $k$ leaves already attached the
+gain is $1-\gamma(k+1)$, positive exactly when $k<r$. A moved leaf
+has no neighbor outside its target. At the first visit to any center
+its $r$ leaves have therefore already joined. Its current contribution
+is $r(1-\gamma)$, whereas any other star or singleton offers at most
+$1-\gamma$, since there is at most one incident edge into it.
+Thus no center moves. This proves the induction, including the tie at
+$r=1$. There are no new queue entries on this event.
+
+Consider an arbitrary subset transfer. A set of $k$ leaves splits at cost
+$k(1-\gamma(s-k))\ge0$ and has no external links. A set containing the
+center and of size $k$ splits at cost $(s-k)(1-\gamma k)$.
+For $k<s$ this is at least $1-\gamma k>0$, an upper bound on the
+contribution offered by any nonempty target. For $k=s$ the split costs
+zero and this offer is nonpositive. A spare leaf can gain at most
+$1-\gamma s\le0$ from joining its owner's star. This proves subset
+optimality, so Lemma~\ref{aggregate} gives persistence.
+
+Finally consider an arbitrary block with $k$ centers and $\ell$ leaves.
+For $k=0$ its quality is nonpositive. For $k\ge1$ its contribution
+beyond $(1-\gamma)\binom{k}{2}$ is at most
+\[
+ (1-\gamma k)\ell-\gamma\binom{\ell}{2}.
+\]
+This is nonpositive for $k\ge s$. Otherwise it is at most $h$ by taking
+$k=1$ and maximizing over integral $\ell$ via successive differences.
+For $1\le k\le r$, the slack $(1-\gamma)k(B-k)/2$ is at least $h$
+under the stated hypothesis. Thus each block earns at most
+$(1-\gamma)k(B-1)/2$. Sum over blocks and take the clique and singleton
+leaves to attain equality.
+\end{proof}
+
+\begin{corollary}
+For any $\eps,\eta>0$ there is a connected unweighted graph on which
+Leiden obtains less than an $\eps$ fraction of the optimum with
+probability at least $1-\eta$. Its expected approximation ratio can also
+be made arbitrarily small. For $R$ starts on the same graph, the probability that \emph{all}
+ratios are below $\eps$ is at least $1-\eta$ if $L+1\ge RBr/\eta$.
+\end{corollary}
+\begin{proof}
+Choose $B$ first by the displayed ratio, then $L$ by \eqref{prob}.
+The expected ratio is at most $\eps+\eta$ for one start. For several
+starts use the union bound, which needs no independence between starts.
+\end{proof}
+For the example in the introduction $r=1$, $h=1/2$,
+$H(P)=201/2$ and $H^*=10{,}050$. The probability in
+\eqref{prob} is at least $1-201/20{,}100=0.99$.
+For the first assertion of Theorem~\ref{mainB}, take $B\to\infty$.
+Then $L=\lceil B\log B\rceil$ gives $n=B(L+1)$ and ratio
+$O_\gamma(\sqrt{\log n/n})$ with probability tending to one. The argument assumes that
+all vertices, including the leaves, enter the initial queue.
+
+\subsection{An arbitrary core}\label{cores}
+Replace the clique by any graph $F$ on $B$ centers, even with weights
+in $[0,1]$. The private edges retain weight one. The event in
+\eqref{prob}, the resulting stars, their stability and persistence
+are unchanged, because a center sees total weight at most one into
+any other star. The optimum also has an exact description.
+\begin{proposition}\label{bonus}
+For $t_k=\max\{s-k,0\}$ and
+$f(k)=(1-\gamma k)t_k-\gamma\binom{t_k}{2}$,
+\[
+ H^*=\max_{Q\text{ on }F}\left(H_F(Q)+\sum_{C\in Q} f(|C|)\right),
+ \qquad H_F^*\le H^*\le H_F^*+Bh .
+\]
+For fixed $\gamma$ and $L/B\to\infty$ the output ratio tends to zero
+in probability exactly when $H_F^*/B\to\infty$.
+\end{proposition}
+\begin{proof}
+For any fixed block of $k\ge1$ centers the successive extra rewards
+from its own leaves are $1-\gamma k,1-\gamma(k+1),\ldots$.
+Taking the positive terms gives $f(k)$. One center supplies the needed
+$t_k\le r$ leaves. A leaf whose owner is absent earns no edge reward
+and can be split off, as can every leaf in a leaf-only block.
+This proves the identity. We have $0\le f(k)\le f(1)=h$, and the stated
+event has probability tending to one with output quality $Bh$.
+\end{proof}
+
+\subsection{What a fixed priority can change}\label{priority}
+A deterministic tie rule can reduce the number of private vertices
+needed for a poor outcome.
+Prefer the singleton of smallest vertex identifier among tied best
+targets whenever such a singleton exists. Give private vertices smaller
+identifiers than centers. With $L=r$, \emph{every} initial order leads
+to the stars. In fact a center with no attached leaf can choose a
+private singleton, since all its own leaves are then free and every
+other offer is at most $1-\gamma$. A center with at least one attached
+leaf never improves by moving. Every unattached leaf joins its owner
+when visited, as there are only $r$ available. These statements are
+invariant under extra queue visits. For the clique core, $n=sB$ and
+Theorem~\ref{thm:leaves} gives ratio $\Theta_\gamma(1/n)$ for
+every order as $B\to\infty$. This example uses a specified priority
+and labeling. The probability in \eqref{prob} holds for all tie rules.

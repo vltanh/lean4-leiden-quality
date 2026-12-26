@@ -1,4 +1,8 @@
-import LeidenQuality.Lower
+module
+
+public import LeidenQuality.Lower
+
+@[expose] public section
 
 /-! The graph is presented by a symmetric zero-diagonal 0/1 matrix.
     We only require the indicated necessary move inequalities. -/
@@ -19,7 +23,7 @@ lemma degree_eq (A : V → V → ℝ) (p : V → L) (g : ℝ) (u : V) (l : L)
   rw [e]
   have h : ∀ v : V, (if u = v then (0:ℝ) else g) = g - if u = v then g else 0 := by
     intro v; split_ifs <;> simp
-  simp only [cpm,h,sum_sub_distrib,sum_const,nsmul_eq_mul,sum_ite_eq,hu,if_true]
+  simp only [cpm,h,sum_sub_distrib,sum_const,nsmul_eq_mul,sum_ite_eq,hu,ite_true]
   ring
 
 theorem cpm_ratio [Fintype L] (p : V → L) (q : V → M) (A : V → V → ℝ) (g : ℝ)
@@ -62,6 +66,6 @@ theorem cpm_ratio [Fintype L] (p : V → L) (q : V → M) (A : V → V → ℝ) 
     unfold cpm
     by_cases e : u = v
     · subst v; simp [diag]
-    · rw [if_neg e]
+    · rw [ite_eq_right e]
       rcases bin u v with h|h <;> rw [h] <;> linarith
 end Leiden

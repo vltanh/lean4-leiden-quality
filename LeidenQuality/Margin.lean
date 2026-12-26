@@ -1,4 +1,8 @@
-import LeidenQuality.CPM
+module
+
+public import LeidenQuality.CPM
+
+@[expose] public section
 
 /-! Weighted CPM with a gap above the resolution. The proof clips
 the vertex surpluses before summing over weighted edge ends. -/
@@ -105,7 +109,7 @@ theorem margin_lower (h : GapGraph A g μ ρ) (p : V → L)
     intro u hu; unfold active; rw [hm u hu]
   rw [sum_congr rfl ha]
   by_cases hk : 2 ≤ C.card
-  · simp only [hk,if_true,sum_const,nsmul_eq_mul,mul_one]
+  · simp only [hk,ite_true,sum_const,nsmul_eq_mul,mul_one]
     let D := g*((C.card:ℝ)-1)
     have hD : 0 < D := mul_pos h.pos (by
       have : 2 ≤ (C.card:ℝ) := by exact_mod_cast hk
@@ -128,6 +132,6 @@ theorem margin_lower (h : GapGraph A g μ ρ) (p : V → L)
       exact le_trans (by linarith [h.pos] : μ ≤ A u v)
         (single_le_sum (fun w _ => h.nonneg u w) hv)
     · exact fun u hu v hv => two u v ((hm u hu).trans (hm v hv).symm)
-  · simp only [hk,if_false,sum_const_zero,mul_zero]
+  · simp only [hk,ite_false,sum_const_zero,mul_zero]
     exact mul_nonneg (by norm_num) (sum_nonneg fun u _ => one u)
 end Leiden

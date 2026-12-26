@@ -1,5 +1,9 @@
-import LeidenQuality.Visits
-import Mathlib.Data.Real.Archimedean
+module
+
+public import LeidenQuality.Visits
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+
+@[expose] public section
 
 /-! An ordinary rook graph with one additional vertex in each row.
 The extra vertices have no vertical edges. M is the sum of degrees.
@@ -9,8 +13,8 @@ open Finset
 namespace Leiden.HubGrid
 variable {a b : ℕ}
 abbrev Pt (a b : ℕ) := Fin b × Option (Fin a)
-def row : Pt a b → Fin b := Prod.fst
-def col : Pt a b → Option (Fin a) := Prod.snd
+abbrev row : Pt a b → Fin b := Prod.fst
+abbrev col : Pt a b → Option (Fin a) := Prod.snd
 def hub (i : Fin b) : Pt a b := (i,none)
 def D (a b : ℕ) : ℝ := (a:ℝ) + b - 1
 def U (a b : ℕ) : ℝ := (a:ℝ) * (a+b)
@@ -41,13 +45,15 @@ lemma symmetric (l : ℝ) (x y : Pt a b) : W l x y = W l y x := by
 
 lemma sum_row (i : Fin b) (f : Pt a b → ℝ) :
     (∑ u ∈ block row i, f u) = ∑ j, f (i,j) := by
-  simp only [block,row,sum_filter,Fintype.sum_prod_type]
+  rw [block, sum_filter, Fintype.sum_prod_type]
+  simp only [row]
   rw [sum_comm]
-  simp only [sum_ite_eq',mem_univ,if_true]
+  simp only [sum_ite_eq',mem_univ,ite_true]
 
 lemma sum_col (j : Option (Fin a)) (f : Pt a b → ℝ) :
     (∑ u ∈ block col j, f u) = ∑ i, f (i,j) := by
-  simp only [block,col,sum_filter,Fintype.sum_prod_type,sum_ite_eq',mem_univ,if_true]
+  rw [block, sum_filter, Fintype.sum_prod_type]
+  simp only [col,sum_ite_eq',mem_univ,ite_true]
 
 lemma one_less {I : Type} [Fintype I] [DecidableEq I] (i : I) :
     (∑ j : I, if i = j then (0:ℝ) else 1) = Fintype.card I - (1:ℝ) := by
@@ -108,7 +114,7 @@ lemma row_score (a b : ℕ) (l : ℝ) : score (row (a:=a) (b:=b)) (W l) =
     (b:ℝ) * (a * ((a:ℝ)+1) - l * U a b ^ 2) := by
   rw [score_sum]
   simp only [signed_row]
-  simp [row,Fintype.sum_prod_type,Fintype.sum_option,deg,U,D]
+  simp [Fintype.sum_prod_type,Fintype.sum_option,deg,U,D]
   ring
 
 lemma col_score (a b : ℕ) (l : ℝ) : score (col (a:=a) (b:=b)) (W l) =
@@ -119,19 +125,21 @@ lemma col_score (a b : ℕ) (l : ℝ) : score (col (a:=a) (b:=b)) (W l) =
 
 variable {l : ℝ}
 
-structure Window (a b : ℕ) (l : ℝ) : Prop where
+structure Positive (a b : ℕ) (l : ℝ) : Prop where
   ha : 2 ≤ (a:ℝ)
   hb : 2 ≤ (b:ℝ)
   pos : 0 < l
   inner : l * D a b * D a b < 1
+
+structure Window (a b : ℕ) (l : ℝ) : Prop extends Positive a b l where
   outer : 1 < l * D a b * U a b
 
-lemma dbounds (hw : Window a b l) (x : Pt a b) :
+lemma dbounds (hw : Positive a b l) (x : Pt a b) :
     0 < deg x ∧ deg x ≤ D a b := by
   unfold deg D
   split <;> constructor <;> linarith [hw.ha,hw.hb]
 
-lemma inside (hw : Window a b l) (x y : Pt a b) (h : row x = row y) (ne : x ≠ y) :
+lemma inside (hw : Positive a b l) (x y : Pt a b) (h : row x = row y) (ne : x ≠ y) :
     0 < W l x y := by
   have hxy : x.2 ≠ y.2 := fun e => ne (Prod.ext h e)
   change x.1 = y.1 at h
@@ -140,10 +148,10 @@ lemma inside (hw : Window a b l) (x y : Pt a b) (h : row x = row y) (ne : x ≠ 
   have le : l * deg x * deg y ≤ l * D a b * D a b :=
     mul_le_mul (mul_le_mul_of_nonneg_left h1.2 hw.pos.le) h2.2 h2.1.le
       (mul_nonneg hw.pos.le (h1.1.le.trans h1.2))
-  simp only [W,A,if_pos h,if_neg hxy]
+  simp only [W,A,ite_eq_left h,ite_eq_right hxy]
   exact sub_pos.mpr (le.trans_lt hw.inner)
 
-lemma outside (hw : Window a b l) (x : Pt a b) (i : Fin b) (hi : row x ≠ i)
+lemma outside (hw : Positive a b l) (x : Pt a b) (i : Fin b) (hi : row x ≠ i)
     (S : Finset (Pt a b)) (hs : ∀ y ∈ S, row y = i) :
     (x = hub (row x) → (∑ y ∈ S, W l x y) ≤ 0) ∧
     (x ≠ hub (row x) → (∑ y ∈ S, W l x y) < W l x (hub (row x))) := by
@@ -152,7 +160,7 @@ lemma outside (hw : Window a b l) (x : Pt a b) (i : Fin b) (hi : row x ≠ i)
     have hy' : y.1 = i := hs y hy
     have e : y = (i,x.2) ↔ x.2 = y.2 := ⟨fun h => by rw [h], fun h => Prod.ext hy' h.symm⟩
     change x.1 ≠ i at hi
-    simp only [A,hy',if_neg hi,e]
+    simp only [A,hy',ite_eq_right hi,e]
   have npos : ∀ y ∈ S, A x y = 0 → W l x y ≤ 0 := by
     intro y _ hy
     rw [W,hy]
@@ -169,18 +177,18 @@ lemma outside (hw : Window a b l) (x : Pt a b) (i : Fin b) (hi : row x ≠ i)
     by_cases he : y = (i,x.2)
     · rw [W,edge y hy]
       simp [he,deg,hn]
-    rw [if_neg he]
+    rw [ite_eq_right he]
     exact npos y hy (by simp [edge y hy,he])
   apply lt_of_le_of_lt bound
   rw [sum_ite_eq']
   split
   · have lt : (a:ℝ) < D a b := by unfold D; linarith [hw.hb]
-    simp only [W,A,hub,row,deg,if_neg hn]
-    exact sub_lt_sub_left (mul_lt_mul_of_pos_left lt
-      (mul_pos hw.pos (lt_of_le_of_lt (Nat.cast_nonneg _) lt))) _
+    simp [W,A,hub,row,deg,hn]
+    exact mul_lt_mul_of_pos_left lt
+      (mul_pos hw.pos (lt_of_le_of_lt (Nat.cast_nonneg _) lt))
   exact inside hw _ _ rfl hh
 
-theorem favoured (hw : Window a b l) : Local.Favoured (W l) (row (a:=a) (b:=b)) hub := by
+theorem favoured (hw : Positive a b l) : Local.Favoured (W l) (row (a:=a) (b:=b)) hub := by
   refine ⟨fun _ => rfl,inside hw,?_,?_,outside hw⟩
   · intro x y h ne hx hy
     have hn : x.2 ≠ none := fun e => hx (Prod.ext rfl e)
@@ -188,9 +196,9 @@ theorem favoured (hw : Window a b l) : Local.Favoured (W l) (row (a:=a) (b:=b)) 
     have he : x.2 ≠ y.2 := fun e => ne (Prod.ext h e)
     have lt : (a:ℝ) < D a b := by unfold D; linarith [hw.hb]
     change x.1 = y.1 at h
-    simp only [W,A,hub,row,deg,if_pos h,if_neg he,if_neg hn,if_neg hm]
-    exact sub_lt_sub_left (mul_lt_mul_of_pos_left lt
-      (mul_pos hw.pos (lt_of_le_of_lt (Nat.cast_nonneg _) lt))) _
+    simp [W,A,hub,row,deg,hn,ite_eq_left h,ite_eq_right he,ite_eq_right hm]
+    exact mul_lt_mul_of_pos_left lt
+      (mul_pos hw.pos (lt_of_le_of_lt (Nat.cast_nonneg _) lt))
   · intro i x y hx hy hn hm
     have h1 : x.2 ≠ none := fun e => hn (Prod.ext hx e)
     have h2 : y.2 ≠ none := fun e => hm (Prod.ext hy e)
@@ -200,13 +208,13 @@ theorem favoured (hw : Window a b l) : Local.Favoured (W l) (row (a:=a) (b:=b)) 
 
 theorem stable (hw : Window a b l) :
     Local.Strict (W l) (row (a:=a) (b:=b)) ∧ SubsetOptimal (row (a:=a) (b:=b)) (W l) := by
-  apply Local.stable (favoured hw)
+  apply Local.stable (favoured hw.toPositive)
   intro x i hi
   change x.1 ≠ i at hi
-  rw [signed_row,if_neg hi]
+  rw [signed_row,ite_eq_right hi]
   have u : 0 < U a b := by unfold U; have ha := hw.ha; have hb := hw.hb; positivity
   split
-  · exact sub_neg.mpr (mul_pos (mul_pos hw.pos (dbounds hw x).1) u)
-  next h => simp only [deg,if_neg h]; exact sub_neg.mpr hw.outer
+  · exact sub_neg.mpr (mul_pos (mul_pos hw.pos (dbounds hw.toPositive x).1) u)
+  next h => simp only [deg,ite_eq_right h]; exact sub_neg.mpr hw.outer
 
 end Leiden.HubGrid

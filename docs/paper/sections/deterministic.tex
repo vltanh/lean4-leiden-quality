@@ -1,0 +1,440 @@
+\section{Modularity from singletons, for every order}\label{det}
+In this section each local visit uses a best strictly improving
+move as in Algorithm A.2 of~\cite{leiden}. All choices among tied
+maximizers are allowed. A covering sequence visits every vertex at
+least once, in any order and with arbitrary repetitions. Use
+\[
+ M=2m,\qquad \lambda=\rho/M,\qquad
+ w_{uv}=A_{uv}-\lambda d_ud_v,
+ \qquad Q_\rho(P)=M^{-1}\sum_{C\in P}\sum_{u,v\in C}w_{uv}.
+\]
+Here $A$ is the adjacency matrix and $d_u$ the degree. The diagonal
+is included. It cancels from moves. A transfer of $S\subseteq C$
+to $Y$ changes $Q_\rho$ by
+$2\{w(S,Y)-w(S,C\setminus S)\}/M$. Thus we compare the offers from
+the blocks after removing $S$, including the remainder of $C$
+(staying) and the empty set (a fresh block). This is the adhesion
+calculation of Reichardt and Bornholdt~\cite[(18)]{rb}. The degree
+substitution and the rule for inherited labels are those of
+\cite[Appendix A]{leiden}.
+
+\subsection{Forcing a partition into cliques}
+\begin{lemma}\label{preferred}
+Partition the vertices into cliques, each with a designated vertex
+called its hub. The hubs have degree $t$, their only neighbors are
+the $t$ other vertices of their own cliques, and every other vertex
+has the same degree $d>t$. Between two cliques the edges form a
+partial matching. If $0<\lambda d^2<1$, every covering sequence
+from singletons ends at the clique partition.
+\end{lemma}
+\begin{proof}
+Maintain the invariant that every block stays inside one clique and
+every nonsingleton contains its hub. In its own clique, a nonhub
+receives at least $1-\lambda dt$ from the block of its hub, excluding
+itself. All the other blocks there are singletons. Any block in any
+other clique contains at most one neighbor. Thus every alternative
+offer is at most $1-\lambda d^2<1-\lambda dt$. A nonhub joins the
+hub at its first visit if still separate and never leaves it.
+
+A singleton hub can choose any member of its own clique, all still
+singletons. An attached hub can at best tie its current offer by
+changing blocks. Thus every change attaches a singleton and preserves
+the invariant. Induction over the visits proves the claim.
+\end{proof}
+
+\subsection{One extra vertex per row}
+Begin with $b$ rows and $a$ columns, $a,b\ge2$. Make every row and
+every column a clique. Add one hub per row, adjacent just to its $a$
+ordinary vertices. Write $R$ for the rows with their hubs and $C$
+for the ordinary columns with all hubs in a separate block.
+The auxiliary block makes $C$ an especially simple lower bound on the
+optimum. Figure~\ref{fig:hub} illustrates the first choices.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1.08cm,y=1.04cm]
+\foreach \q in {0,6}{
+  \begin{scope}[shift={(\q,0)}]
+  \foreach \j in {0,1,2}{
+    \foreach \i/\k in {0/1,0/2,1/2}{
+      \draw[black!29,line width=.6pt] (\j,\i) to[bend left=13] (\j,\k);
+    }
+  }
+  \foreach \i in {0,1,2}{
+    \draw[ink!70] (0,\i)--(2,\i);
+    \draw[ink!70] (0,\i) to[bend right=17] (2,\i);
+    \draw[warm,thick] (0,\i) to[bend left=17] (3.15,\i);
+    \draw[warm,thick] (1,\i) to[bend right=18] (3.15,\i);
+    \draw[warm,thick] (2,\i)--(3.15,\i);
+    \ifnum\q=6
+      \draw[ink,rounded corners=7pt] (-.27,\i-.4) rectangle (3.43,\i+.45);
+    \fi
+    \foreach \j in {0,1,2}{\filldraw[fill=ink,draw=white] (\j,\i) circle (3.7pt);}
+    \filldraw[fill=warm,draw=white] (3.02,\i-.145) rectangle (3.28,\i+.145);
+  }
+  \end{scope}
+}
+\node[font=\small] at (1.58,-.88) {Singleton start};
+\node[font=\small] at (7.58,-.88) {After one covering sequence};
+\draw[->,thick] (3.9,1)--(5.2,1);
+\end{tikzpicture}
+\caption{The $3$ by $3$ example. At resolution one, each ordinary
+vertex (circle) offers $1-25/54$ to an adjacent ordinary singleton
+and $1-15/54$ to its own hub (square). The preference holds at every
+size. The large quality gap requires taller grids.}\label{fig:hub}
+\end{figure}
+
+\begin{theorem}\label{windowdet}
+Set $d=a+b-1$, $U=a(d+1)$ and $M=bU$. For $\rho>0$ the rows
+are subset optimal if and only if
+\begin{equation}\label{robustwindow}
+ \rho_-:=\frac{b}{a+b}\ \le\ \rho\ \le\
+ \frac{aM}{d(U-d)}=:\rho_+ .
+\end{equation}
+Strict subset optimality holds exactly in the open interval.
+Every covering sequence from singletons gives $R$ for
+$0<\rho<\rho_+$. Thus for $\rho_-\le\rho<\rho_+$ every subsequent
+local phase keeps $R$ under every choice of refinement. Moreover
+\begin{equation}\label{hubval}
+ Q_\rho(R)=\frac{a+1}{a+b}-\frac{\rho}{b},\qquad
+ Q_\rho^*\ge Q_\rho(C)\ge \frac{b-1}{a+b}-\frac{\rho}{a}.
+\end{equation}
+The graph has vertex connectivity $a$ and diameter three.
+\end{theorem}
+\begin{proof}
+An ordinary vertex has degree $d$, a hub degree $a$, and a row
+volume $U$. Write
+\[
+ t=1-\lambda da,\qquad u=1-\lambda d^2,\qquad
+ f=t+(a-1)u=a-\lambda d(U-d).
+\]
+Merging two rows gains $a-\lambda U^2$ in unordered signed units.
+Splitting off one ordinary vertex costs $f$. These comparisons give
+both necessary inequalities in~\eqref{robustwindow}, with a neutral
+move at each endpoint.
+
+\smallskip\noindent\emph{Visits.}
+Assume $f>0$. As $t>u$, also $t>0$. Maintain the invariant in
+Lemma~\ref{preferred}. For an ordinary vertex, the block containing
+its hub offers $t+ku$, where $0\le k\le a-1$ counts its other
+ordinary members. Every competing offer is at most $\max\{0,u\}$.
+If $u\ge0$ the hub offers at least $t>u$. If $u<0$ it offers at
+least $f>0$. A hub has identical positive weight $t$ to each of
+its ordinary neighbors and no positive weight outside the row.
+It therefore moves only as a singleton into an ordinary singleton.
+Each change attaches a singleton, proving the covering assertion.
+
+\smallskip\noindent\emph{Transfers.}
+Assume~\eqref{robustwindow}. A proper row cut with $j$ vertices
+on the side away from the hub costs
+\[
+ j\big(t+(a-j)u\big)\ge j\min\{t,f\}\ge0 .
+\]
+An ordinary vertex receives $v=1-\lambda dU$ from any other
+full row. Both $t$ and $f$ exceed $v$, since $U>a$ and
+$f-v=a-1+\lambda d^2$. A fragment without its hub therefore
+strictly loses by transferring to another row. A fragment with
+its hub receives a negative offer if $v\le0$, since the hub
+contributes $-\lambda aU$. If $v>0$, the offer is at most the
+whole-row offer $a-\lambda U^2\le0$. These comparisons prove
+sufficiency, with strict losses in the interior.
+Lemma~\ref{aggregate} gives persistence.
+
+\smallskip\noindent\emph{Scores and connectivity.}
+The rows keep $ba(a+1)$ directed edges and have equal volumes.
+The columns keep $ab(b-1)$ directed edges. Each block of $C$ has
+volume at most $M/a$, so the normalized squared volumes sum to at
+most $1/a$. This proves~\eqref{hubval}. Deleting fewer than $a$
+vertices leaves one column untouched. Surviving vertices can use
+this column to reach each other in at most three steps. Hubs in
+distinct rows have distance three, and deleting the neighbors of
+one hub isolates it.
+\end{proof}
+
+\smallskip
+\noindent\emph{The first local phase at every resolution.}
+Write $t=1-\lambda da$ and $u=1-\lambda d^2$ as in the proof
+of Theorem~\ref{windowdet}, and put
+\[
+ c=\#\{k\in\{0,\ldots,a-1\}:t+ku>0\}.
+\]
+Each row finishes a covering sequence with exactly $c$ ordinary
+vertices attached to its hub. All others stay singletons. Every
+choice of these sets is possible, giving $\bigl(\binom ac\bigr)^b$ terminal
+partitions. Indeed, below $\rho_+$ we have $c=a$. At and above
+$\rho_+$ we have $t+(a-1)u\le0$ and $u<t$, hence $u<0$. The only
+possible positive interactions are then between hubs and their own
+neighbors. A singleton joins its hub with $k$ attached vertices
+precisely while $k<c$. Each attached vertex retains a positive offer,
+and an attached hub cannot improve on its partners. A singleton hub
+can start a pair if $t>0$. Thus the occupancy grows up to $c$ and
+never exceeds it. Visiting the prescribed ordinary vertices first
+realizes any such choice. In particular, at $\rho_+$ exactly one
+ordinary vertex in each row remains separate, although the full rows
+are subset optimal.
+
+\begin{corollary}\label{everyorder}
+For every fixed $\rho\ge1$ and every $\eps>0$, there are connected
+simple unweighted graphs of arbitrarily large vertex connectivity
+on which all choices give the same persistent partition $R$, with
+\[
+ 0<Q_\rho(R)<\eps Q_\rho^*,\qquad
+ Q_\rho^*-Q_\rho(R)>1-\eps.
+\]
+\end{corollary}
+\begin{proof}
+Take $b=a^2$ and $a\ge2\rho$. Then $b/d<1$ and
+$\rho(a+b)\le ab$, which gives $\rho d^2<M$. As
+$U-d=(a-1)d+a<ad$, this implies $\rho<\rho_+$. Formula~\eqref{hubval}
+gives
+\[
+ Q_\rho(R)=1/a-\rho/a^2,\qquad Q_\rho^*\ge1-(1+\rho)/a .
+\]
+Take $a$ arbitrarily large. At $\rho=1$ the window in fact covers
+every $a,b\ge2$ since $ab\ge a+b$. For fixed $a$,
+\[
+ Q_1(R)=\frac{a(b-1)}{b(a+b)}<\frac{a(a+1)}n,
+ \qquad n=(a+1)b.
+\]
+Thus even an inverse-linear ratio is possible with the optimum
+bounded away from zero. Alternatively, taking $b=2^a$ gives ratio
+$O((\log n)^2/n)$ while the optimum tends to one.
+\end{proof}
+
+For $\rho_-\le\rho<\rho_+$ a completed iteration exists.
+The refinement in lines 34--39 of Algorithm A.2 can grow each
+row from its hub. Every proper row cut is positive, and each
+attachment earns $t+ku>0$. The resulting quotient is stationary.
+
+For $0<\rho<\rho_+$ there are exactly $ab$ changes in the initial phase, one per decrease
+in the number of blocks. The initial permutation already covers the
+vertices. Thus any later queue entries are harmless. No number of
+independent restarts on the same graph improves the best score. These
+arguments apply also to a Louvain procedure using the same best visits
+and aggregating whole blocks. They require neither a probability law
+for the choices nor an assumption of eventual convergence to some
+unspecified local optimum.
+
+\subsection{The exact optimum on tall grids}
+\begin{proposition}\label{exacthub}
+At $\rho=1$ and $b\ge8a$, an optimum consists of the $a$ intact
+ordinary columns with the $b$ hubs distributed as evenly as possible
+among them. If $h_j\in\{\lfloor b/a\rfloor,\lceil b/a\rceil\}$
+are the hub counts, with sum $b$, then
+\[
+ Q_1^*=\frac{ab(b-1)+2b}{M}
+          -\frac{\sum_{j=1}^a(bd+ah_j)^2}{M^2}.
+\]
+For $a\mid b$ this is $(b-1+2/a)/(a+b)-1/a$.
+\end{proposition}
+\begin{proof}
+Compare the signed sum on unordered distinct pairs with the value
+for intact columns and singleton hubs. Put
+$p=d^2/M$, $c=ad/M$, $q=a^2/M$, and $\delta=1-bc=1/(a+b)$.
+For any candidate partition let $x_{Bj}$ count the ordinary vertices
+of column $j$ in block $B$, and put
+$F=\sum_{B,j}x_{Bj}(b-x_{Bj})$.
+Lost vertical pairs cost $(1-p)F/2$. Two columns with counts $x,y$
+in the same block contribute at most
+\[
+ \min(x,y)-pxy\le\frac{x(b-x)+y(b-y)}{2b}.
+\]
+Indeed $bp\ge1$, and after replacing $p$ by $1/b$ the slack is
+$|x-y|(b-|x-y|)/(2b)$. Sum over column pairs to obtain
+$(a-1)F/(2b)$. With $h$ hubs in the block the contribution from a
+column of size $x$ is at most
+$\min(x,h)-cxh\le x(1-cx)=\delta x+cx(b-x)$, by considering
+$h\le x$ and $h\ge x$. Hub pairs contribute nonpositively.
+Thus the total gain is at most
+\[
+ \delta ab-\tfrac12\big(1-p-(a-1)/b-2c\big)F .
+\]
+Here $p\le1/a+1/b$ and $c\le1/b$, so the coefficient in parentheses
+is at least $1/4$. Splitting even one column gives $F\ge2(b-1)$
+and a strictly negative gain. With intact columns, merging two costs
+$pb^2-b>a$ since $d\ge b$ and $b\ge8a$, whereas the entire possible
+hub gain is at most $\delta ab<a$.
+
+It remains to allocate hubs. Separate any block consisting only
+of hubs into singletons. Adding the next hub to a column already
+holding $h$ gives $\delta-qh=q(b/a-h)$. Each successive gain is
+smaller. All $b$ hubs can be placed with positive gain by filling a
+least occupied column each time, and exchanging a hub between
+columns whose counts differ by at least two strictly improves the
+value. Counting edges and volumes gives the formula.
+\end{proof}
+
+\subsection{Reaching the sharp bound below resolution one}\label{subunit}
+For $\rho<1$, a tall grid eventually violates the lower inequality
+of~\eqref{robustwindow}. To correct this, replace each ordinary grid
+point by a clique. A local phase first finds these cliques. We will
+control later moves even if a refinement splits them arbitrarily.
+
+\begin{theorem}\label{detlow}
+Fix $0<\rho<1$. There is a sequence of connected simple unweighted
+graphs on which the first completed Leiden iteration from singletons
+gives the same strictly subset optimal rows for every visit order,
+tie choice and refinement. Along this sequence $Q_\rho(R)\to1-\rho$
+and $Q_\rho^*\to1$. The vertex connectivity tends to infinity.
+\end{theorem}
+
+\begin{proof}
+Fix an integer $a\ge16$. Let $b=2aL+1$ and send the integer $L$
+to infinity. All implicit constants until the final limit may depend
+on $a$ and $\rho$. Write
+\[
+ \beta=1-8/a,\qquad
+ t=a\left\lceil\frac ba\left(\frac1\rho-1+\frac9a\right)\right\rceil,
+ \qquad T=t+1.
+\]
+Use $b$ rows and $a$ columns of cells. Each cell is a clique on $t$
+numbered vertices and one private hub. In each row join equal
+numbers between every pair of cells. In each column use the same
+rule between rows with the following omissions. Divide the numbers
+into $a$ equal groups indexed modulo $a$. If the cyclic distance
+between two rows is $r$, omit groups $r,r+1,\ldots,r+7$ modulo $a$.
+There are $\beta t$ matching edges per pair of cells in a column.
+Each distance $1,\ldots,aL$ occurs twice at each row. Each number
+therefore loses $16L$ possible neighbors. Each ordinary vertex has
+degree $d=t+a-1+\beta(b-1)$, and each hub has degree $t$.
+Even after fewer than $\beta t$ deletions each cell stays connected
+and every matching has a surviving edge, so the graph stays connected.
+
+Let $U=t(d+1)$ be one cell's volume and $V=aU$ one row's volume.
+Then $M=bV$, $t=\Theta(b)$, and
+\begin{equation}\label{celllimits}
+ \lambda d V=\rho d/b\longrightarrow 1+\rho/a,\qquad
+ pT\longrightarrow(1+\rho/a)/a,\qquad p=\lambda d^2 .
+\end{equation}
+In particular $1<\lambda d V<1+2/a$, $pT<2/a$ for large $L$.
+Lemma~\ref{preferred} forces the cell partition at the first local
+phase.
+
+\medskip\noindent\textit{Concentration in a row.}
+At each later level, a moving aggregate vertex represents a set
+$S$ inside a current block. Its offers are sums of original pair
+weights. Refinement alone preserves the partition on the original
+vertices because the new initial labels are inherited. Consider
+the state immediately before a hypothetical first move to a block
+in another row. Each row's internal signed sum over pairs in a common
+block has only increased since the cell partition, as all changes
+so far have been inside rows. Use unordered distinct pairs here.
+
+Each separated pair of vertices from one cell costs at least
+$1-p>1/2$. At most $\binom a2 t$ horizontal edges per row can pay
+for these losses. If the largest intersection of a cell with a block
+has size $T-r$, and the intersection sizes are $n_i$, the number of
+separated pairs in the cell is
+$\sum_i n_i(T-n_i)/2\ge Tr/2$. Hence
+\begin{equation}\label{concentration}
+            r\le K:=4\binom a2 .
+\end{equation}
+In particular, for $T>2K$ each cell has a unique block containing
+all but at most $K$ of its vertices. Call this its main block.
+
+\medskip\noindent\textit{Comparison with a local target.}
+Write $s=|S|>0$ and $s_j$ for its counts in the cells of its row.
+An outside block can offer at most $s$ since each vertex has at
+most one link to any other row. The penalty to any target within
+the row is at most $\lambda dVs<2s$. For cell $j$ consider its
+main block with $S$ removed. It is an available target, possibly
+the remainder of the source block. It contains at least
+$T-s_j-K$ other vertices of this cell. Its offer is at least
+\[
+                  s_j(T-s_j-K)-2s .
+\]
+Let $B=K+10a$. If $B\le s_j\le T-B$, the concave quadratic
+$s_j(T-s_j-K)$ is at least $(T-B)(B-K)>3aT$ for large $T$.
+The local offer beats $s$. Thus each cell is small ($s_j<B$)
+or large ($s_j>T-B$). If all are small, $s<aB$ and a nonempty
+cell gives the same contradiction for large $T$.
+
+If all cells are large, $S$ omits only $O(1)$ vertices of its row.
+Then $\lambda d\operatorname{vol}S=\lambda dV-O(p)>1$.
+Every vertex in another row with a link to $S$ has degree $d$ and
+at most one such link. All other vertices have positive degree and
+no link. Thus every occupied external offer is negative and loses
+to the empty target.
+
+Finally suppose both types occur. Then $s\ge T-B$.
+Each large cell sends at most $\beta t$ edges to any other row,
+so every external offer is at most $\beta s+O(1)$.
+Choose a small cell and take its main block with $S$ removed, say
+$H$. Let $k\ge1$ count the small cells whose main block is this
+same block before removal. For each such cell, the horizontal
+matchings from the large cells supply at least $s-O(1)$ edges
+between $S$ and $H$. Indeed there are only $O(1)$ selected vertices
+in small cells, only one hub per large cell, and at most $B+K$
+missing partners per matching. These contributions are disjoint.
+If $k=1$, then $\operatorname{vol}H\le U+O(d)$ by
+\eqref{concentration} and the bounded remainders of large cells.
+The penalty is at most $2s/a+O(1)$, since $ps=O(1)$.
+If $k\ge2$, use the whole row to bound the penalty by $(1+2/a)s$.
+In either case the local offer is at least
+$(1-2/a)s-O(1)$, strictly greater than $(1-8/a)s+O(1)$.
+All estimates hold uniformly over the histories. This excludes a
+first move to another row, including one by an arbitrary piece of
+a refined block.
+
+\medskip\noindent\textit{Identification and persistence.}
+The rows themselves are strictly subset optimal. A vertex sends
+a negative signed sum into each other whole row by
+$\lambda d V>1$ for ordinary vertices and by absence of links for
+hubs. To see that every nontrivial cut inside a row is positive,
+give every pair the larger penalty $p$. With cell counts $s_i$ on one
+side, set $D_0=\sum_i s_i(T-s_i)$. Temporarily add the missing
+hub-to-hub edge to each horizontal matching. The cut calculation of
+Theorem~\ref{modthm}, with $a$ cells of size $T$, gives after
+removing the added edges at least
+\[
+          (1-p-(a-1)/T)D_0-\binom a2 .
+\]
+If $D_0>0$ then $D_0\ge T-1$ and this is positive for large $T$.
+If $D_0=0$, each pair of separated cells contributes at least
+$t-pT^2>0$.
+
+A completed Leiden iteration gives a separated partition
+\cite[Theorem 4 and Appendix A]{leiden}. At the terminating level every
+block consists of a single aggregate vertex. The queue rule ensures
+that no profitable pairwise merge remains. A proper subdivision of a row
+cannot be separated. The positive cut between one block of that row
+and the rest is the sum of its offers to the other blocks of the row.
+Some merge would improve the score. Thus the output consists of
+the rows, and Lemma~\ref{aggregate} ensures persistence.
+
+To see that completion is possible, choose a refinement that
+contracts each cell to a vertex. All within-cell pairs have positive
+weight. Two cells of one row then have signed weight
+$t-\lambda U^2\ge t-pT^2>0$. Thus every later block, being a union
+of cells in a row, can also be contracted in full by successively
+joining its vertices. These are eligible refinement choices under
+lines 34--39 of Algorithm A.2. Each nonterminal level strictly
+reduces the number of vertices.
+
+\medskip\noindent\textit{Quality.}
+The rows lose just the vertical edges and the columns lose just the
+horizontal edges. Both have equal volumes within their partitions.
+Consequently
+\[
+ Q_\rho(R)=1-\frac{\beta(b-1)}{d+1}-\frac\rho b,
+ \qquad Q_\rho^*\ge1-\frac{a-1}{d+1}-\frac\rho a .
+\]
+For fixed $a$, the row score tends to
+$1-(1-8/a)/(1/\rho+1/a)$ and the column score tends to $1-\rho/a$.
+Let $a$ tend to infinity, choosing $L$ sufficiently large for each
+$a$ that the preceding strict comparisons hold and the two scores
+are within $1/a$ of these limits. This proves the theorem.
+\end{proof}
+
+\begin{corollary}\label{sharpalg}
+For each $0<\rho\le1$, over connected simple unweighted graphs
+with positive optimum, the sharp infimum of the ratio from singletons
+is $1-\rho$ and the sharp supremum of the additive loss is $\rho$.
+Both statements hold even if one chooses the best outcome over all
+orders, ties and refinements of completed iterations.
+\end{corollary}
+\begin{proof}
+Separation gives $Q_\rho\ge1-\rho$ by the first calculation in
+Theorem~\ref{modthm}, and $Q_\rho^*\le1$. For sharpness apply
+Corollary~\ref{everyorder} at one and Theorem~\ref{detlow} below one.
+\end{proof}

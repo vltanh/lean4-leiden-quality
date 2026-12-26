@@ -1,0 +1,116 @@
+\section{Formalization and independent checks}\label{verify}
+The companion project
+\href{https://github.com/vltanh/lean4-leiden-quality}{\texttt{vltanh/lean4-leiden-quality}}
+contains the Lean~4 sources, the dependency audit and the independent
+integer and rational checks. The repository's \texttt{README.md} gives
+build instructions. The guide \texttt{docs/results.md} matches the
+statements here to Lean declarations. The numerical
+checks below are independent of the proofs.
+
+\subsection{Scope of the formal proofs}
+The project pins Lean and Mathlib at version 4.37.1.
+The audit checks the declarations in the library and the solution
+against the standard axioms \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}. The independent statement file contains
+the comparisons selected for kernel checking. General pair sums
+count both orientations, so the formal score is $2H$. The grid
+calculation uses $2aH$.
+
+\begin{itemize}
+\item \textit{Quality bounds.}
+The formalization represents partitions by finite labelings.
+It proves the weighted block estimate with its equality characterization,
+the bound on gains across
+blocks, the degree and sparsity inequalities, and the alternative
+small-cut bound. It verifies the scores and all subset moves in the
+four-vertex weighted example and the unpadded star grid. The connected
+padding and the assembly of the sparse examples are given in
+Section~\ref{general}, with separate formal numerical inequalities.
+\item \textit{Singleton starts.}
+Lean proves Lemma~\ref{aggregate}, the private-leaf recurrence,
+the exact count of favorable permutations, the private-leaf block
+bounds and the deterministic stability of the matching and star
+partitions. It also checks the early-rank union bound and the
+induction over time intervals given the specified arrivals.
+The interpretation of the queue, the probability estimates for
+arithmetic progressions and the connectivity arguments are proved
+in Sections~\ref{leaves} and~\ref{pools}. The code does not implement
+the entire randomized algorithm.
+\item \textit{Insertions and modularity.}
+The code verifies the grid count and gain formulas, the column optima,
+the meet inequality, finite discrepancy and affine estimates, and the
+modularity cut and parameter bounds. The strict cycle modification,
+the projection and attachment arguments, the use of the external discrepancy theorems,
+the realization of the regular graphs and the asymptotic passages are
+paper arguments.
+\item \textit{Deterministic modularity.}
+\texttt{Visits} verifies the exact move difference with diagonal
+terms, existence of finite visits and induction over arbitrary lists.
+\texttt{HubGrid}, \texttt{Threshold}, \texttt{Deterministic} and
+\texttt{Extremal}
+check the graph, degrees, normalized scores, both directions of the stability criterion,
+all covering orders, stationary quotient runs and paths after
+deletions. \texttt{Resolution} derives the volume formula from
+adjacency sums and proves both bounds from separation. Its theorem
+\texttt{deterministic} quantifies over $\rho\ge1$, a positive tolerance
+and a size threshold. It constructs a graph and a maximizing labeling
+and proves the ratio and gap against this optimum for all covering
+runs. The tall-grid optimum proof uses formal pair, attachment,
+split-loss and balanced-score calculations. The summation over
+profiles and optimal assignment argument are on paper.
+\texttt{Cells} proves the partial-matching first phase, the separated
+refinement criterion and several finite concentration and offer
+estimates. The cyclic construction, application of those estimates
+over all later levels below resolution one, and limiting argument
+in Theorem~\ref{detlow} are on paper.
+\end{itemize}
+
+\subsection{Enumeration and simulation}
+For small hub grids the independent check explores the reachable
+partitions using every visit and every maximizing strict transition.
+It checks the signs of subset gains on both sides of each endpoint
+of~\eqref{robustwindow} and at the endpoints. At each zero marginal
+$t+ku=0$ it compares the reachable and terminal partitions with the
+predicted choices of vertices attached to each hub. A separate enumeration
+certifies the exact optimum for $(a,b)$ equal to $(2,16)$, $(2,17)$,
+$(3,24)$ and $(3,25)$.
+For reproducibility, in the notation of
+Proposition~\ref{exacthub} put $r=\lfloor b/a\rfloor$. For each
+profile $(x_1,\ldots,x_a,h)$ the check bounds its gain over the
+column and singleton baseline, using the matching upper bounds
+and charging half of each lost vertical pair to each endpoint.
+The bound is at most
+$(\delta-rq)h+q\binom{r+1}2\sum_j x_j/b$.
+Summation gives exactly the balanced allocation's gain.
+
+
+For every nonempty labeled graph of order two through five, the
+scripts compare uniformly dense, separated partitions with exact
+optima at $\gamma=1/4,1/2,2/3,9/10$. They test the equality criterion
+on weighted blocks and the upper bound on the padded constructions.
+Subset dynamic programming checks small core and grid optima.
+The strict grid at $(a,b,t)=(2,3,3)$ is tested on all selections by
+summing the contributions of changed pairs. For the affine core at
+$q=4096$ the tests use the eigenvalues on individual directions.
+
+Table~\ref{tab:orders} reports runs of the first local phase with
+integer gain comparisons. Every order in which each center had at
+least $r$ earlier private leaves gave the predicted stars. Other
+orders did so as well, illustrating why~\eqref{prob} gives a lower
+bound on the probability of that outcome.
+
+\begin{table}[htb]
+\caption{Private-leaf examples with $300$ pseudorandom initial
+orders per row. The last two columns are counts.}\label{tab:orders}
+\centering\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$B$ & $L$ & $\gamma$ & Event probability & Event observed & Stars obtained\\
+\midrule
+8&42&$1/4$&0.561&161&296\\
+12&48&$2/5$&0.606&186&296\\
+20&99&$1/2$&0.818&239&289\\
+20&99&$9/10$&0.818&241&291\\
+\bottomrule
+\end{tabular}
+\end{table}

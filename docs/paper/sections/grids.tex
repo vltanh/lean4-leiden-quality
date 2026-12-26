@@ -1,0 +1,297 @@
+\section{Exact optima and the number of source communities}\label{grid}
+The examples so far resist moves from a single community. Could a
+local procedure obtain a substantially stronger guarantee by moving
+vertices from several communities together?
+
+An \emph{insertion} of a nonempty set $S$ removes its vertices from
+their current blocks and makes them one new block. Write $P+S$ for
+the result, discarding empty blocks. Moving into an existing target
+$D$ amounts to inserting $S\cup D$. A partition is \emph{insertion
+stable} if $H(P+S)\le H(P)$ for every $S$. For a bounded number $K$
+of source blocks we also allow the selected vertices to join an
+existing target, which does not count as a source. In every case
+\emph{strict} stability requires a loss whenever the partition changes.
+
+\begin{table}[htbp]
+\caption{Worst fraction of optimal CPM quality, at fixed resolution.
+The constants may depend on $\gamma$ and on the fixed positive integer
+$K$. Here $\mathcal E=\{1-1/r:r=2,3,\ldots\}$.}\label{tab:rates}
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Allowed moves & Lower bound & Upper bound\\
+\midrule
+One source block & $\Omega(1/n)$ & $O(1/n)$\\
+At most $K$ source blocks & $\Omega(1/n)$ & $O(1/n)$\\
+All insertions, $\gamma\in\mathcal E$ & $\Omega(1/n)$ & $O(1/n)$\\
+All insertions, $0<\gamma<1/2$ & $\Omega(n^{-2/3})$ & $O(n^{-1/2})$\\
+All insertions, $\gamma>1/2$, $\gamma\notin\mathcal E$
+ & $\Omega(n^{-3/4})$ & $O(n^{-1/2})$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All bounds in Table~\ref{tab:rates} hold also for strict stability.
+For unrestricted insertions the upper examples can have vertex
+connectivity $\Omega_\gamma(n)$ at every sufficiently large order.
+We prove the first three lines by counting pairs on a grid. For the
+last two, Section~\ref{ins} relates the lower bounds to positive graph
+discrepancy and constructs the upper examples using affine planes.
+
+\subsection{Counting pairs on a grid}
+Take $b$ rows and $a$ columns, with $t$ independent vertices per cell.
+Two vertices are adjacent precisely when exactly one of their row and
+column coordinates agrees. Denote the row and column partitions by $P$
+and $Q$. The ordinary rook graph has $t=1$. We use the same inequality
+to certify arbitrary competing partitions and all insertions.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[font=\small]
+\foreach \offset/\mode in {0/0,6.55/1}{
+ \begin{scope}[xshift=\offset cm]
+ \ifnum\mode=0
+  \foreach \i in {0,1,2}
+    \filldraw[fill=warm!7,draw=warm!65,rounded corners=7pt]
+       (-.85,{-1.10*\i-.37}) rectangle (3.65,{-1.10*\i+.37});
+ \else
+  \foreach \j in {0,1}
+   \filldraw[fill=ink!7,draw=ink!65,rounded corners=7pt]
+     ({2.8*\j-.85},-2.57) rectangle ({2.8*\j+.85},.37);
+ \fi
+ \foreach \i in {0,1,2}{
+   \foreach \j in {0,1}{
+    \coordinate (p\i\j) at ({2.8*\j},{-1.10*\i});
+   }
+ }
+ \ifnum\mode=0
+   \def\hueh{warm}\def\huev{black!37}
+ \else
+   \def\hueh{black!37}\def\huev{ink}
+ \fi
+ \foreach \i in {0,1,2}{
+    \draw[\hueh,line width=1.15pt] (p\i0)--(p\i1);
+ }
+ \foreach \j in {0,1}{
+    \draw[\huev,line width=1.05pt] (p0\j)--(p1\j)--(p2\j);
+ }
+ \draw[\huev,line width=1.05pt] (p00) to[out=172,in=188] (p20);
+ \draw[\huev,line width=1.05pt] (p01) to[out=8,in=-8] (p21);
+ \foreach \i in {0,1,2}{
+   \foreach \j in {0,1}{
+    \begin{scope}[shift={(p\i\j)}]
+     \filldraw[fill=white,draw=black!65,rounded corners=4pt]
+       (-.40,-.20) rectangle (.40,.20);
+     \fill[black!85] (-.155,0) circle (2.4pt);
+     \fill[black!85] (.155,0) circle (2.4pt);
+    \end{scope}
+   }
+ }
+ \ifnum\mode=0
+   \node[warm] at (1.4,-3.00) {Three rows, $H=3$};
+ \else
+   \node[ink] at (1.4,-3.00) {Two columns, $H=9$};
+ \fi
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{An insertion-stable partition at $\gamma=1/2$, with $a=2$,
+$b=3$ and $t=2$. Each small box contains two nonadjacent vertices.
+A line represents all four edges between two boxes. Shading marks
+communities. Forming one column leaves the score unchanged. Forming
+both columns triples it.}\label{fig:grid}
+\end{figure}
+
+\begin{lemma}\label{pair}
+For $x,y\in\R_{\ge0}^a$ let $m(x)=\sum_j x_j$,
+$V(x)=a\|x\|_2^2-m(x)^2$, $z=a\gamma$ and
+$B_z(x,y)=a\langle x,y\rangle-zm(x)m(y)$. For $1\le z\le a$,
+\begin{equation}\label{ineq}
+ 2(a-1)B_z(x,y)\le(a-z)(V(x)+V(y)).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The right side minus the left equals
+\[
+ (a-z)V(x-y)+2a(z-1)\big(m(x)m(y)-\langle x,y\rangle\big)\ge0.
+\]
+Indeed $V(u)=\sum_{j<k}(u_j-u_k)^2$.
+\end{proof}
+
+For a set $S$ let $x_i$ count its vertices in the cells of row $i$.
+Write $M=\sum_i m(x_i)$, $V=\sum_i V(x_i)$ and
+$B=\sum_{i\ne j}B_z(x_i,x_j)$. Counting ordered pairs gives
+\begin{equation}\label{count}
+ 2aH(S)=\sum_i F_z(x_i)+B,\qquad
+ F_z(x)=(a-z)m(x)^2-a\|x\|_2^2+z m(x).
+\end{equation}
+Within one row, the number of ordered adjacent pairs is
+$m(x)^2-\|x\|_2^2$. Distinct rows contribute $\langle x_i,x_j\rangle$
+ordered adjacent pairs for each ordered pair $(i,j)$. The term $zm(x)$
+removes the diagonal penalty. If $S$ meets $k$ rows,
+\begin{equation}\label{cross}
+ B\le\frac{(a-z)(k-1)}{a-1}V,\qquad
+ V\le(a-1)tM .
+\end{equation}
+The first inequality sums \eqref{ineq}. For the second use
+$m(x)^2\ge\|x\|_2^2$ and $\|x\|_2^2\le t m(x)$. In both cases below
+$F_z(x)=h_0m(x)-c_0V(x)$, with parameters
+\[
+\begin{array}{c|cc}
+ &h_0&c_0\\ \hline
+ t=1 &(a-z)(a-1)&a-z\\
+ z=a-1 &a-1&1
+\end{array}
+\]
+using $\|x\|_2^2=m(x)$ in the first line. Since $V(t\one-x)=V(x)$,
+the scaled gain from inserting $S$ into the row partition is
+\begin{equation}\label{insert}
+ 2a\big(H(P+S)-H(P)\big)=B-2c_0V .
+\end{equation}
+
+\begin{theorem}\label{gridthm}
+Suppose $b\ge a\ge2$ and $1\le z=a\gamma<a$. In either line of the
+table the columns maximize $H$. The exact ratios are
+\[
+ \frac{H^*}{H(P)}=
+ \begin{cases}
+ (b-1)/(a-1),&t=1,\\
+ 1+(b-a)t/(a-1),&\gamma=1-1/a .
+ \end{cases}
+\]
+No insertion meeting at most $2a-1$ rows improves $P$, and a column
+restricted to $2a$ rows improves it whenever $b\ge2a$.
+\end{theorem}
+\begin{proof}
+Here $c_0=a-z$ in both cases. By \eqref{count} and \eqref{cross},
+\[
+ 2aH(S)\le h_0 M+
+   \frac{(a-z)(b-a)}{a-1}V
+ \le \big[h_0+(a-z)(b-a)t\big]M .
+\]
+Summation bounds every partition. For each full column every inequality
+is an equality, since $x_i=t e_j$ for fixed $j$ and all $i$. A full
+row has zero variance, proving the ratios. Equations \eqref{cross}
+and \eqref{insert} prove the insertion bound. For a column restricted
+to $k$ rows the scaled gain is $(a-z)k t^2(k-2a+1)$.
+\end{proof}
+
+\subsection{Bounded and unbounded numbers of sources}
+\begin{corollary}\label{rook}
+At every fixed $\gamma$ the worst subset optimal ratio is
+$\Theta_\gamma(1/n)$, even if moves may take vertices from up to $K$
+source communities for any fixed $K$. The additive bound \eqref{add}
+is asymptotically tight and the disagreement ratio is unbounded.
+\end{corollary}
+\begin{proof}
+Take $t=1$ and a fixed $a$ with $\gamma a\ge1$ and $K\le2a-1$.
+If some selected vertices already lie in the target row, omit them
+from the selection. Compared with forming a new block, joining this
+existing row contributes an additional $1-\gamma a\le0$ per moved vertex. Hence the same
+bound applies. Directly, a subset of $x$ vertices in one row incurs
+split cost $(1-\gamma)x(a-x)$ and has $x$ edges to each other row.
+Choosing $a=\lceil1/\gamma\rceil$ suffices for subset optimality.
+
+There are $a\binom b2$ edges across rows. Thus $(1-\gamma)e_{\rm cut}(P)
+=H^*$ and the fraction of \eqref{add} attained is exactly
+$1-(a-1)/(b-1)$. The LambdaCC cost
+$\dis(P)=(1-\gamma)m-H(P)$ has
+$\dis(P)/\dis^*=(b-1)/(a-1)$. Take $b=\lfloor n/a\rfloor$ and
+add isolated singleton vertices. Such vertices contribute only
+nonpositive new terms in any proposed move and can be split off for
+free or better in an optimum. The lower bound follows from Theorem~\ref{uniform}.
+For strict stability choose $\gamma a>1$ and $K<2a-1$.
+Then \eqref{insert} is strictly negative if any partial row is selected,
+and two or more full rows have negative cross weight. The target
+term is strictly negative for every nonempty transfer to an existing row.
+\end{proof}
+
+\begin{corollary}\label{prism}
+For $\gamma=1-1/a$, $a\ge2$ an integer, take $b=2a-1$. On
+$n=a(2a-1)t$ vertices the rows are insertion stable and
+$H(P)/H^*=1/(t+1)$. The worst ratio is $\Theta_\gamma(1/n)$,
+including between these orders by isolated padding.
+\end{corollary}
+
+Figure~\ref{fig:grid} shows the case $a=t=2$ and $b=3$.
+A row has four edges on four vertices and contributes $4-6/2=1$.
+A column has twelve edges on six vertices and contributes
+$12-15/2=9/2$. Inserting one column leaves three independent
+pairs in the other column. These contribute $-3/2$ altogether,
+so the new total is still $3$. Inserting the second column
+raises the total to $9$. The next result removes the initial tie.
+
+\begin{proposition}\label{strict}
+At each exceptional resolution the inverse-linear order persists on
+graphs of vertex connectivity $\Omega_\gamma(n)$ for every sufficiently
+large $n$, even when every
+partition-changing insertion must strictly decrease quality. The graphs
+can be regular along the subsequence of Corollary~\ref{prism}.
+\end{proposition}
+\begin{proof}
+Use Corollary~\ref{prism} with $t\ge3$. Add a cycle inside each cell.
+Between each pair of cells in a common column remove a perfect matching.
+All vertices gain two neighbors and lose $b-1$, and the graph stays
+connected. Each insertion gain can only decrease. It loses the added
+cycle edges that the selection cuts, and the removed edges between
+selected vertices from different rows.
+
+If the selection splits a cell, at least one cycle edge is cut.
+Otherwise it selects whole cells. Selecting two cells in the same
+column loses a matching. If no column is used twice and several rows
+are met, all selected cross-row pairs are nonedges. Their contribution
+is strictly negative, while every old split costs a nonnegative amount.
+Within a single row any proper nonempty union of cells has positive
+variance and hence positive split cost. This exhausts the
+partition-changing insertions.
+
+The new row quality is $H(P)+abt$ and the new column quality is
+$H(Q)+abt-a\binom b2t$, using the old scores on the right.
+The former grows linearly and the latter quadratically in $t$.
+For general $n$ take $t=\lfloor n/(ab)\rfloor$. Give each of the
+fewer than $ab$ remaining vertices a singleton block and a disjoint
+neighborhood of size $\lfloor t/(ab)\rfloor$ inside cell $(1,1)$.
+Deletion of fewer vertices leaves every row connected through
+distinct cells, and every pair of rows linked through a column,
+since each vertical pair of cells lacks only a matching. Each
+remaining singleton retains a neighbor. Both comparison scores are
+unchanged.
+
+To verify strictness, suppose the selection contains $r$ vertices
+of cell $(1,1)$, $s$ other grid vertices and $y$ singletons. The
+additional gain is at most
+\[
+ r-\gamma y(r+s)-\gamma\binom y2\qquad(y\ge1).
+\]
+This is negative for $y\ge2$. For $y=1$ a whole selected row gives
+strict loss since the singleton has fewer than $\gamma at$ neighbors.
+If the upper bound is positive then $d=r-s>0$, and the bound is
+at most $d/a$. To see why the grid pays for this, retain the
+$V(x_i-x_j)$ term in the proof of Lemma~\ref{pair}. Summing over
+all rows, including empty selections, in~\eqref{insert} gives a
+loss on the unmodified grid of at least
+\[
+ \frac{\sum_{i<j}V(x_i-x_j)}{2a(a-1)}
+ \ \ge\ \frac{(b-1)(a-1)d^2}{2a(a-1)}
+ =\frac{a-1}{a}d^2 .
+\]
+Indeed for $j>1$ and $l>1$ the difference of coordinates $1,l$
+of $x_1-x_j$ is at least $d$. This pays at least $d/a$.
+If a cell is split the cycle adds strict loss. Otherwise $d$ is
+a positive multiple of $t$ and the quadratic bound is strict.
+\end{proof}
+
+\subsection*{A weighted example for every order}
+In the ordinary grid, give row edges weight $w>1$ and column edges
+weight one. Assume $\gamma a\ge1$. Starting from singletons, the
+first processed vertex of a row strictly prefers a row mate, since
+$w-\gamma>1-\gamma$. Its pair then grows. An unprocessed singleton
+strictly prefers its row's existing cluster to any singleton or outside
+cluster, while a member has no improving exit. These assertions follow
+by induction since any external row fragment offers at most one link.
+All rows form for every order. The split cost is
+$(w-\gamma)x(a-x)$ and the target term is unchanged, so aggregation
+preserves the rows. Their ratio is at most
+$(w-\gamma)(a-1)/[(1-\gamma)(b-1)]$. When $w=1$ a legal choice of a
+row mate for each first tie also reaches the rows. Section~\ref{leaves}
+eliminates the need to choose ties in the unweighted case.

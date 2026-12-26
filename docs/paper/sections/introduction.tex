@@ -1,0 +1,272 @@
+\section{Introduction}\label{intro}
+Suppose we run Leiden many times and keep the best modularity.
+Can the best run still be very poor? Consider $100$ cliques of
+$10{,}000$ vertices each, drawn as columns. Join vertices in the same
+row to one another and add one extra vertex adjacent just to that row.
+At standard resolution the maximum modularity exceeds $0.98$.
+Every run from singletons returns the rows, of modularity $0.0099$.
+Even moving an arbitrary subset of one community cannot help.
+
+The extra vertex in each row has low degree. Modularity rewards an
+edge to this vertex more than an edge to any other neighbor.
+This breaks the symmetry at the very first visit to each row.
+Section~\ref{det} proves that no order of subsequent visits,
+tie choices, refinements or restarts can change the outcome.
+Throughout, a run uses the published best-move rule of
+Traag, Waltman and van Eck~\cite[Algorithm A.2]{leiden}.
+The claims concern completed runs in exact arithmetic.
+
+A second example concerns the Constant Potts Model.
+Take a clique of $201$ vertices and give each vertex $20{,}099$
+private leaves. Start the Leiden algorithm from singletons, visit
+the vertices in uniformly random order, and use the Constant Potts
+Model at resolution $1/2$. With probability at least $99\%$, the
+algorithm retains exactly $1\%$ of the optimal score. On this event
+\emph{every edge of the clique runs between different communities}.
+No subsequent refinement repairs the partition.
+
+Figure~\ref{fig:leaves} shows the mechanism on a smaller graph. If a leaf
+reaches its center first, joining the center earns $1/2$. The center
+then has a partner. Moving to another center and its leaf would earn
+one edge while paying for two pairs. Moving to an unused leaf would
+only replace one partner with another. Neither move strictly improves
+the score. Section~\ref{leaves} proves the assertion for all tie
+rules and generalizes the example to every fixed resolution.
+
+This example raises two questions. How small can the score of a
+stable partition be? How often can the algorithm reach such a
+partition from its usual singleton start? We answer the first up to
+absolute constants and give explicit probability bounds for the second.
+
+\subsection{Objective and moves}
+Throughout the paper $G=(V,E)$ is a finite simple undirected graph,
+$n=|V|\ge2$ and $m=|E|>0$. Edges have unit weight unless specified
+otherwise. For a partition $P$ of $V$, the Constant Potts Model
+(CPM) of Traag, Van Dooren and Nesterov~\cite{cpm} assigns quality
+\begin{equation}\label{objective}
+ H(P)=\sum_{C\in P}H(C),\qquad
+ H(C)=e(C)-\gamma\binom{|C|}{2},\qquad 0<\gamma<1.
+\end{equation}
+Here $e(C)$ counts internal edges once. In the weighted case it sums
+their weights. Write $H^*=\max_Q H(Q)$. An edge and singleton blocks
+elsewhere give $H^*\ge 1-\gamma>0$ in the unweighted case. Our ratios
+use precisely \eqref{objective}. Adding a partition-independent
+constant preserves all moves but can change a ratio.
+
+\begin{figure}[htbp]
+\centering
+
+\begin{tikzpicture}[scale=.86,font=\small]
+\foreach \xx/\panel in {0/0,7/1}{
+ \begin{scope}[xshift=\xx cm]
+ \foreach \i in {0,...,4}{
+   \coordinate (c\i) at ({90+72*\i}:1.03);
+   \foreach \j in {-1,0,1}{
+     \coordinate (v\i\j) at ({90+72*\i+14*\j}:2.05);
+   }
+ }
+ \ifnum\panel=1
+  \fill[ink!10] (0,0) circle (1.32);
+ \else
+  \foreach \i in {0,...,4}{
+    \draw[line width=10pt,warm!18,line cap=round] (c\i)--(v\i0);
+  }
+ \fi
+ \foreach \i in {0,...,4}{
+   \foreach \j in {0,...,4}{
+     \ifnum\i<\j
+      \ifnum\panel=1
+       \draw[ink,line width=.85pt] (c\i)--(c\j);
+      \else
+       \draw[black!35,line width=.5pt] (c\i)--(c\j);
+      \fi
+     \fi
+   }
+   \foreach \j in {-1,0,1}{
+    \draw[black!45,line width=.55pt] (c\i)--(v\i\j);
+    \filldraw[fill=white,draw=black!65] (v\i\j) circle (1.8pt);
+   }
+   \ifnum\panel=0
+    \draw[warm,line width=1.1pt] (c\i)--(v\i0);
+    \fill[warm] (v\i0) circle (2pt);
+    \fill[warm] (c\i) circle (2.8pt);
+   \else
+    \fill[ink] (c\i) circle (2.8pt);
+   \fi
+ }
+ \ifnum\panel=0
+  \node[warm] at (0,-2.43) {Five pairs, $H=5/2$};
+ \else
+  \node[ink] at (0,-2.43) {One clique, $H=5$};
+ \fi
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{Two partitions of one graph at $\gamma=1/2$. White vertices
+are singleton blocks. On the left each of five centers keeps one
+leaf, earning $1/2$ per pair. On the right the centers form a single
+clique, earning $1/2$ on each of its ten edges.}
+\label{fig:leaves}
+\end{figure}
+
+Let $A$ be the adjacency matrix. Put $w_{uv}=A_{uv}-\gamma$ for
+$u\ne v$ and $w_{uu}=0$. For disjoint sets write
+$w(S,T)=\sum_{u\in S,v\in T}w_{uv}$. A move from $C\in P$ transfers
+a nonempty set $S\subseteq C$ into another block $D$ or makes it a
+new block, denoted by $D=\varnothing$. Its gain is
+\begin{equation}\label{move}
+ \Delta_P(S,D)=w(S,D)-w(S,C\setminus S).
+\end{equation}
+We call $w(S,D)$ the offer from $D$ and $w(S,C\setminus S)$ the
+split cost. A partition is \emph{subset optimal} if every such gain is
+nonpositive. Restricting the test to $D=\varnothing$ gives
+\emph{uniform density}, to $S=C$ gives \emph{separation}, and to
+$|S|=1$ gives \emph{node optimality}. Thus uniform density and
+separation test all splits and all whole-block merges.
+
+Traag, Waltman and van Eck~\cite[Theorems 11 and 14]{leiden}
+characterize subset optimality by invariance under every possible
+completed iteration. One unchanged iteration alone does not certify
+this property. They also prove the additive bound
+\begin{equation}\label{add}
+ H^*-H(P)\le(1-\gamma)e_{\rm cut}(P)
+\end{equation}
+for uniformly dense partitions, where $e_{\rm cut}(P)$ counts edges
+between blocks. At the end of their Appendix~E they ask what one can
+guarantee before seeing the partition. For uniform density alone the
+sharp minimum is zero. Summing single-vertex cuts gives $H(P)\ge0$,
+and the singleton partition attains equality on every graph. The
+additional merge condition changes the answer.
+
+\subsection{Main results}
+Let $R(n,\gamma)$ be the least value of $H(P)/H^*$ over unweighted
+$n$-vertex graphs with an edge and subset optimal partitions $P$.
+The minimum exists since the family is finite up to labeling.
+
+\begin{main}[Size and resolution]\label{mainA}
+For $n\ge2$ and $0<\gamma<1$,
+\[
+ \frac{1}{1+3\gamma n}\ \le\ R(n,\gamma)\
+ \le\ \min\left\{1,\frac{4}{1+\gamma n}\right\}.
+\]
+The lower bound holds under uniform density and separation alone.
+The upper bound holds for connected graphs, and the constant $4$
+in this form of the bound is best possible.
+Over graphs of arbitrary size with maximum degree at most
+$\Delta\ge1$, the worst ratio has order $1/\Delta$. With degeneracy at
+most $D\ge3$ it has order $\gamma/D$. All constants are absolute.
+\end{main}
+
+Theorems~\ref{uniform}, \ref{joint} and~\ref{caps} prove Theorem~\ref{mainA}.
+In particular a sequence of resolutions admits a uniform positive
+factor exactly when $\gamma n$ stays bounded. The proof bounds the
+total quality contributed by nonsingleton blocks and then counts the
+pairs on which a competing partition can gain. Weighted graphs admit
+a similar bound if positive weights stay above the resolution by a
+fixed margin. Example~\ref{four} shows why a margin matters.
+
+\begin{main}[Singleton starts]\label{mainB}
+Fix $0<\gamma<1$. There are connected unweighted graphs on which
+Leiden started from singletons with a uniform initial permutation
+returns a persistent partition of ratio
+$O_\gamma(\sqrt{\log n/n})$ with probability tending to one,
+for every tie rule. Under independent uniform tie-breaking there
+are also examples of growing vertex connectivity with ratio tending
+to zero in probability.
+\end{main}
+
+Theorems~\ref{thm:leaves} and~\ref{connected} prove these statements
+for the algorithm specified in Section~\ref{leaves}. A prescribed
+priority on singleton targets even gives order $1/n$ for every order
+of visits at fixed resolution. The rate for uniform random ties
+remains open.
+
+\begin{main}[Stronger moves and modularity]\label{mainC}
+Allow a set drawn from any number of communities to form one new
+community. At fixed $\gamma$ the worst CPM ratio among partitions
+stable under all these insertions has order $1/n$ precisely when
+$\gamma=1-1/r$ for an integer $r\ge2$. At every other resolution
+the worst ratio tends to zero more slowly. These rates persist for
+strict insertions on graphs of vertex connectivity $\Omega_\gamma(n)$.
+For resolution modularity
+$Q_\rho$ the infimum of $Q_\rho(P)/Q_\rho^*$ over subset optimal
+partitions with $Q_\rho^*>0$ is $1-\rho$ when $0<\rho\le1$.
+This infimum is unchanged on connected regular graphs.
+\end{main}
+
+Sections~\ref{grid} and~\ref{ins} prove the insertion statement, with
+the known and unknown exponents collected in Table~\ref{tab:rates}.
+Section~\ref{mod} proves the modularity statement. In both cases the
+reference class consists of stable partitions.
+
+\begin{main}[Deterministic modularity loss]\label{mainD}
+On connected simple unweighted graphs and for $0<\rho\le1$,
+the infimum of $Q_\rho(P)/Q_\rho^*$ over completed Leiden runs
+from singletons with $Q_\rho^*>0$ is $1-\rho$. The supremum of
+$Q_\rho^*-Q_\rho(P)$ is $\rho$. Both bounds remain sharp if one may
+choose the best run on each graph. For each fixed $\rho\ge1$ there
+are graphs on which all runs give the same positive score tending
+to zero while the optimum tends to one. In all these constructions
+the vertex connectivity can tend to infinity.
+\end{main}
+
+Section~\ref{det} proves Theorem~\ref{mainD}. At resolution one the
+first covering sequence already forces the answer. Below one a
+different construction controls whole sets of vertices moving after
+aggregation. The regular examples of Theorem~\ref{mainC} give a
+separate statement about stable partitions.
+
+\subsection{Relation to earlier work}
+Newman and Girvan~\cite{ng} measure an excess of internal edges
+above a degree-based null model. Reichardt and Bornholdt~\cite{rb}
+give the resolution parameter and the adhesion inequalities for set
+transfers. Summing their merge comparisons yields $Q_\rho\ge1-\rho$.
+Their Figure~2 shows how a low degree product can force an early
+greedy merge across an optimal cut.
+
+Brandes et al.~\cite[Theorems 5.1 and 5.5]{brandes} analyze
+agglomeration by the globally most profitable pair of blocks. With
+adverse ties, two cliques joined by a matching give score zero against
+an optimum tending to $1/2$. This is the two-column grid of
+Section~\ref{grid}. A different construction gives an optimum-to-greedy
+ratio of at least two for arbitrary ties. Here each row has a
+low-degree vertex. The degree product forces local choices on every
+visit order, and the row cuts control every subsequent refinement.
+
+Blondel et al.~\cite{louvain} introduced multilevel local moving in
+Louvain. Traag, Waltman and van Eck~\cite[Appendix C]{leiden}
+distinguish nondecreasing paths to an optimum from greedy paths.
+Their Figure~C.1 gives a weighted CPM instance where every greedy order
+gets $14$ against $15$. A nondecreasing path may use a move
+unavailable to the algorithm. This distinction matters for the
+reachability inference preceding Theorem~3.5 in
+Dollmann~\cite{dollmann}. Theorem~\ref{mainD} gives simple graphs
+on which even the best completed run from singletons misses the
+optimum by almost one unit of modularity.
+
+Felipe, Avrachenkov and Menasch\'e~\cite{fam}
+study individual incentives in CPM. Feldman, Lewin-Eytan and
+Naor~\cite{fln} analyze the welfare of individual equilibria in
+clustering games. The transfer in~\eqref{move} tests a joint change
+using its total gain.
+
+For a fixed graph we compare the score of a run with the maximum of
+the same objective. The resolution limit of Fortunato and
+Barth\'elemy~\cite{fb} concerns which communities an optimum can
+resolve. Dinh, Li and Thai~\cite{dlt} study computational hardness,
+allowing parallel edges in their unweighted reduction. For standard
+modularity, semidefinite rounding gives expected additive error at
+most $0.4209$ in Kawase, Matsui and Miyauchi~\cite{kmm} and $0.3790$
+in Garc\'ia-Soriano and Miyauchi~\cite[Theorem 4.16]{gm}.
+Theorem~\ref{mainD} concerns the specified local rule. Empirical
+comparisons with exact optima appear in~\cite{amc,am}.
+
+Veldt, Gleich and Wirth~\cite{vgw} charge $1-\gamma$ for each
+separated edge and $\gamma$ for each joined nonedge. This gives the
+LambdaCC cost $\dis(P)=(1-\gamma)m-H(P)$. Gan et al.~\cite{gan}
+compare it with LambdaPrime, whose cost is $m-H(P)$. The additive
+shift matters for ratios. The local search calculation of Cohen-Addad
+et al.~\cite[Lemma 14]{cc} gives both the signed intersection
+inequality and the factor-two disagreement bound of
+Proposition~\ref{meet}. Section~\ref{ins} bounds the negative
+contribution of intersections using positive discrepancy.

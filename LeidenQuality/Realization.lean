@@ -1,5 +1,9 @@
-import LeidenQuality.Examples
-import Mathlib.Data.Real.Archimedean
+module
+
+public import LeidenQuality.Examples
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+
+@[expose] public section
 /-! From actual vertex labellings to the grid estimates. A cell is a
     set of t independent twins. We count ordered adjacent pairs of
     cells with multiplicity, then subtract z times the distinct pairs. -/
@@ -23,7 +27,7 @@ theorem count_bounds (p : Fin b → Fin a → Fin t → L) (l : L) (i : Fin b) (
   constructor
   · exact sum_nonneg fun v _ => by split <;> norm_num
   · have e := sum_le_card_nsmul (univ : Finset (Fin t))
-      (fun v => if p i j v = l then (1:ℝ) else 0) 1 (by intros; dsimp only; split <;> simp)
+      (fun v => if p i j v = l then (1:ℝ) else 0) 1 (by intros; split <;> simp)
     simpa using e
 
 omit [Fintype L] in
@@ -43,12 +47,12 @@ lemma pairs_eq (i k : Fin b) (x y : Row a) :
   · have e : ∀ j l, adjacent i k j l*x j*y l =
         x j*y l - if j = l then x j*y l else 0 := by
       intro j l; by_cases he : j = l <;> simp [adjacent,h,he]
-    simp only [pairs,e,sum_sub_distrib,sum_ite_eq,mem_univ,if_true,← mul_sum,← sum_mul,
-      if_pos h,mass,dot]
+    simp only [pairs,e,sum_sub_distrib,sum_ite_eq,mem_univ,ite_true,← mul_sum,← sum_mul,
+      ite_eq_left h,mass,dot]
   · have e : ∀ j l, adjacent i k j l*x j*y l =
         if j = l then x j*y l else 0 := by
       intro j l; by_cases he : j = l <;> simp [adjacent,h,he]
-    simp only [pairs,e,sum_ite_eq,mem_univ,if_true,h,if_false,dot]
+    simp only [pairs,e,sum_ite_eq,mem_univ,ite_true,h,ite_false,dot]
 
 theorem count_identity (z : ℝ) (X : Table b a) :
     value z X = a*(∑ i, ∑ k, pairs i k (X i) (X k)) - z*size X*(size X-1) := by
@@ -62,7 +66,7 @@ theorem count_identity (z : ℝ) (X : Table b a) :
     · simp [h,cross]
   have h := sum_congr (s₁ := univ) rfl (fun i _ =>
     sum_congr (s₁ := univ) rfl (fun k _ => e i k))
-  simp only [sum_sub_distrib,sum_add_distrib,sum_ite_eq,mem_univ,if_true,
+  simp only [sum_sub_distrib,sum_add_distrib,sum_ite_eq,mem_univ,ite_true,
     ← mul_sum,← sum_mul] at h
   unfold value between size
   linarith
@@ -87,7 +91,7 @@ lemma isolated_row (z : ℝ) (k : Fin b) (x : Row a) :
   rw [show between z (fun i => if i = k then x else fun _ => 0) = 0 by
     refine sum_eq_zero fun i _ => sum_eq_zero fun j _ => ?_
     by_cases h : i = k <;> by_cases hh : j = k <;> simp [h,hh,cross,dot,mass]]
-  simp only [he,sum_ite_eq',mem_univ,if_true,add_zero]
+  simp only [he,sum_ite_eq',mem_univ,ite_true,add_zero]
 
 lemma rows_eq (z : ℝ) : objective z (rows b a t) = (b:ℝ)*within z (full a t) := by
   have hh : ∀ k, count (rows b a t) k =

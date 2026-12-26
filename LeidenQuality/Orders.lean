@@ -1,6 +1,10 @@
-import LeidenQuality.Leaves
-import Mathlib.Data.Fintype.Perm
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import LeidenQuality.Leaves
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Data.Fintype.EquivFin
+
+@[expose] public section
 
 /-! Exact probability on permutations of all named vertices, proved by
     summing over every possible choice of one centre per family. -/

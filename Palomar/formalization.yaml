@@ -1,0 +1,224 @@
+version: "v0.4"
+
+project:
+  name: Approximation guarantees for Leiden community detection
+  description: >-
+    For each resolution at least one there are simple graphs of arbitrarily
+    high vertex connectivity on which all covering lists of strict best
+    visits from singletons give the same rows. The modularity ratio is
+    arbitrarily small and the additive loss arbitrarily close to one.
+    The row partition has exact weak and strict stability thresholds.
+    For the Constant Potts Model, split and merge inequalities bound
+    quality in terms of size, resolution, degree and induced density.
+    The sharp weighted block bound characterizes equality by a path.
+  authors: [The-Anh Vu-Le]
+  responsible_maintainers:
+    - name: The-Anh Vu-Le
+      github: vltanh
+  license: Apache-2.0
+
+classification:
+  arxiv: [math.CO, cs.SI]
+  msc2020: ["05C85", "68W25", "05C35", "68W20"]
+
+sources:
+  - title: Approximation guarantees for Leiden community detection
+    type: original-proof
+    authors: [The-Anh Vu-Le]
+    location: docs/paper/main.pdf
+    relationship: other
+    note: >-
+      Companion manuscript. The comparison statements concern the forced
+      hub rows, stability, finite quality bounds and explicit examples.
+      The insertion and probabilistic results have separate scope in Appendix A.
+  - title: "From Louvain to Leiden: guaranteeing well-connected communities"
+    authors: [Vincent A. Traag, Ludo Waltman, Nees Jan van Eck]
+    type: article
+    location: https://arxiv.org/abs/1810.08473
+    relationship: background
+    note: Algorithm A.2 supplies the local move rule, refinement and inherited labels.
+  - title: Statistical mechanics of community detection
+    authors: [Jörg Reichardt, Stefan Bornholdt]
+    type: article
+    location: https://doi.org/10.1103/PhysRevE.74.016110
+    relationship: background
+    note: The configuration null model and adhesion inequalities give the separation floor.
+  - title: On modularity clustering
+    type: article
+    location: https://doi.org/10.1109/TKDE.2007.190689
+    relationship: background
+    note: Theorem 5.1 analyzes greedy pairwise merging on matched cliques with adverse ties.
+  - title: Narrow scope for resolution-limit-free community detection
+    type: article
+    location: https://doi.org/10.1103/PhysRevE.84.016114
+    relationship: background
+    note: The manuscript uses the Constant Potts Model with unordered pairs.
+  - title: Combinatorial correlation clustering
+    type: article
+    location: https://arxiv.org/abs/2404.05433
+    relationship: background
+    note: Lemma 14 supplies the comparison behind the signed meet inequality.
+related_formalizations:
+  - id: https://github.com/formal-network-science/lean4-leiden
+    relationship: independent
+    note: Formalizes the Leiden paper including qualitative stability and greedy reachability.
+  - id: https://github.com/vltanh/lean4-leiden-convergence
+    relationship: independent
+    note: Studies iteration counts and waiting times for Leiden.
+
+status:
+  scope: >-
+    Lean proves the normalized modularity bounds, existence of a maximizing
+    labeling, the hub graph and deletion paths, the stability criterion,
+    arbitrary covering visit lists and persistence for every quotient by
+    a refinement. It proves the weighted and binary CPM comparisons and
+    equality case, explicit star, square and grid examples, the permutation
+    count and the insertion inequality. Supporting finite lemmas for other
+    results are catalogued in docs/results.md. The probabilistic execution
+    arguments, discrepancy inputs, strict insertion constructions, tall-grid
+    optimization and the full sharpness construction below resolution one
+    are manuscript arguments.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: Codex
+      tool_setup: >-
+        Lean 4.37.1, Mathlib, formalize-math-paper 4.8.3, parallel proof
+        development, independent mathematical and literature review,
+        exact Python computations, axiom audit and comparator replay.
+      cost:
+        wall_time: not tracked across the original development
+        spend_usd: not tracked
+        hardware: local machine
+      prompting_notes: Check the scope of the claims, sharpen the inequalities and verify the proofs.
+  spend_usd: not tracked
+  notes: The maintainer provided the research project. Workflow details appear in docs/CREDITS.md.
+
+fidelity:
+  divergences: >-
+    Finite labelings allow empty fibres. The symmetric CPM score counts
+    ordered pairs and equals twice H. The grid objective equals 2aH.
+    Modularity retains the diagonal. Visit sequences and inherited quotient
+    labels describe the deterministic part of Algorithm A.2. The queue,
+    random choices and complete iteration semantics are interpreted on paper.
+review:
+  status: agent-reviewed
+  reviewers:
+    - Automated review of the mathematical arguments, formal scope and literature
+  notes: >-
+    Review covered boundary cases, normalizations, move quantifiers and
+    earlier results. Independent human review has not been recorded.
+
+alignment:
+  namespace: Quality
+  statements:
+    - source: "Section 7"
+      lean: Quality.volume_formula
+      module: Palomar.Solution
+      status: proved
+      note: "The matrix objective agrees with the volume formula including the diagonal."
+    - source: "Theorem 7.1 and Corollary 8.6"
+      lean: Quality.floor_bounds
+      module: Palomar.Solution
+      status: proved
+      note: "Separation gives both comparisons against every labeling for resolutions in [0,1]."
+    - source: "Section 8.1"
+      lean: Quality.simple
+      module: Palomar.Solution
+      status: proved
+      note: "The hub adjacency matrix is binary, symmetric and loopless."
+    - source: "Theorem 8.2"
+      lean: Quality.robust
+      module: Palomar.Solution
+      status: proved
+      note: "After deleting fewer than a vertices the survivors have paths of length at most three."
+    - source: "Corollary 8.3"
+      lean: Quality.deterministic
+      module: Palomar.Solution
+      status: proved
+      note: "For every tolerance and size threshold a maximizing labeling witnesses both gaps for all covering runs."
+    - source: "Theorem 8.2"
+      lean: Quality.stability_iff
+      module: Palomar.Solution
+      status: proved
+      note: "The merge and final split signs characterize weak and strict subset optimality."
+    - source: "Theorem 8.2"
+      lean: Quality.covering
+      module: Palomar.Solution
+      status: proved
+      note: "Existence for every visit list and forced rows on covering lists below the upper endpoint."
+    - source: "Lemma 3.1"
+      lean: Quality.inheritance
+      module: Palomar.Solution
+      status: proved
+      note: "Inherited labels are subset optimal and stationary for every visit list on a quotient."
+    - source: "Theorem 2.1"
+      lean: Quality.weighted_mass
+      module: Palomar.Solution
+      status: proved
+      note: "Summing the block inequalities gives three times the ordered score at least twice the margin times the nonsingleton support."
+    - source: "Theorem 2.1"
+      lean: Quality.weighted_equality
+      module: Palomar.Solution
+      status: proved
+      note: "Equality on a nonsingleton dense block occurs precisely on the specified weighted path."
+    - source: "Theorem 2.1"
+      lean: Quality.weighted_ratio
+      module: Palomar.Solution
+      status: proved
+      note: "Cross-multiplied comparison with every labeling for edge surpluses in the stated interval."
+    - source: "Theorem 2.1"
+      lean: Quality.binary_sharp
+      module: Palomar.Solution
+      status: proved
+      note: "The unweighted path at resolution one half attains equality in the block bound."
+    - source: "Theorem 2.1"
+      lean: Quality.binary_ratio
+      module: Palomar.Solution
+      status: proved
+      note: "The support-sensitive unweighted bound uses only splits and merges."
+    - source: "Theorems 2.1 and 2.4"
+      lean: Quality.binary_degree
+      module: Palomar.Solution
+      status: proved
+      note: "A degree cap D bounds the competitor score by 3D times the stable score."
+    - source: "Theorems 2.1 and 2.4"
+      lean: Quality.binary_sparse
+      module: Palomar.Solution
+      status: proved
+      note: "A cap D on induced average degrees gives the factor 3D divided by the resolution."
+    - source: "Theorem 2.3"
+      lean: Quality.star_grids
+      module: Palomar.Solution
+      status: proved
+      note: "Unpadded star rows are subset optimal with the stated finite comparison to columns."
+    - source: "Example 2.2"
+      lean: Quality.weighted_square
+      module: Palomar.Solution
+      status: proved
+      note: "The ratio against columns can be arbitrarily small on a weighted square."
+    - source: "Theorem 3.2"
+      lean: Quality.order_count
+      module: Palomar.Solution
+      status: proved
+      note: "Exact count of permutations giving each center at least r earlier private leaves."
+    - source: "Proposition 6.1"
+      lean: Quality.meet_bound
+      module: Palomar.Solution
+      status: proved
+      note: "Signed intersection form of the insertion inequality in Lemma 14 of Cohen-Addad et al."
+    - source: "Theorem 5.2 and Corollary 5.3"
+      lean: Quality.rook_grids
+      module: Palomar.Solution
+      status: proved
+      note: "Optimal columns and an arbitrary gap against rows for insertions splitting at most one row."
+    - source: "Corollary 5.4"
+      lean: Quality.prism
+      module: Palomar.Solution
+      status: proved
+      note: "At the exceptional resolution all insertions are nonimproving and the optimum is t+1 times the row score."

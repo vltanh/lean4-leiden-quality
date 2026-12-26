@@ -1,4 +1,8 @@
-import LeidenQuality.Base
+module
+
+public import LeidenQuality.Base
+
+@[expose] public section
 noncomputable section
 open Finset
 namespace Leiden
@@ -58,7 +62,7 @@ lemma sum_lower [Fintype L] (p : V → L) (W A : V → V → ℝ) (g β : ℝ)
     intro u hu; unfold active; rw [hm u hu]
   rw [sum_congr rfl ha]
   by_cases hk : 2 ≤ C.card
-  · simp only [hk,if_true,sum_const,nsmul_eq_mul,mul_one]
+  · simp only [hk,ite_true,sum_const,nsmul_eq_mul,mul_one]
     have hh := local_lower C A (surplus p W) (1-g) (β*C.card/2) bin
       (fun v _ => one v)
       (fun u hu v hv => two u v ((hm u hu).trans (hm v hv).symm))
@@ -66,7 +70,7 @@ lemma sum_lower [Fintype L] (p : V → L) (W A : V → V → ℝ) (g β : ℝ)
     rw [min_eq_right (by nlinarith [Nat.cast_nonneg (α := ℝ) C.card] :
       2 * (β * (C.card:ℝ) / 2) ≤ C.card)] at hh
     linarith
-  · simp only [hk, if_false, sum_const_zero, mul_zero]
+  · simp only [hk, ite_false, sum_const_zero, mul_zero]
     exact sum_nonneg fun u _ => one u
 
 /-- Nonsingleton vertices can account for all edges, with a sharper

@@ -1,4 +1,8 @@
-import LeidenQuality.Envelope
+module
+
+public import LeidenQuality.Envelope
+
+@[expose] public section
 noncomputable section
 open Finset
 namespace Leiden
@@ -12,7 +16,7 @@ lemma GapGraph.sign (h : GapGraph A g μ ρ) (u v : V) :
     cpm A g u v = cpm A g v u := by
   by_cases e : u = v
   · rw [e]
-  · simp only [cpm,if_neg e,if_neg (Ne.symm e),h.sym u v]
+  · simp only [cpm,ite_eq_right e,ite_eq_right (Ne.symm e),h.sym u v]
 
 /-- In an optimal competitor block each rewarded edge must touch
     a vertex which was not alone in the stable solution. -/
@@ -47,7 +51,7 @@ theorem cover_bound [Fintype L] [Fintype M] [DecidableEq M] (h : GapGraph A g μ
     {D : ℝ} (hD : 0 ≤ D)
     (localCap : ∀ S : Finset V, 0 < cut (cpm A g) S S →
       ∀ u ∈ S, (∑ v ∈ S, posWeight (cpm A g) u v) ≤ D) :
-    μ * score q (cpm A g) ≤ 4*D*score p (cpm A g) := by
+    μ * score q (cpm A g) ≤ 3*D*score p (cpm A g) := by
   have ha : ∀ u, 0 ≤ active p u := by
     intro u; rcases active_cases p u with e|e <;> simp [e]
   have hh : score q (cpm A g) ≤ 2*D*supportSize p := by
@@ -64,38 +68,24 @@ theorem cover_bound [Fintype L] [Fintype M] [DecidableEq M] (h : GapGraph A g μ
     · exact (le_of_not_gt he).trans (mul_nonneg (mul_nonneg (by norm_num) hD)
         (sum_nonneg fun u _ => ha u))
   have h1 := mul_le_mul_of_nonneg_left hh h.gap.le
-  have h2 := mul_le_mul_of_nonneg_left (hp.margin h) hD
-  unfold supportSize at h1
+  have h2 := mul_le_mul_of_nonneg_left (weighted_mass h hp) hD
   linarith
 
 theorem degree_ratio [Fintype L] [Fintype M] [DecidableEq M] (h : GapGraph A g μ ρ)
     (hp : Dense p (cpm A g)) (hs : Separated p (cpm A g)) (q : V → M)
     {D : ℝ} (hD : 0 ≤ D)
     (cap : ∀ u, (∑ v, posWeight (cpm A g) u v) ≤ D) :
-    μ * score q (cpm A g) ≤ 4*D*score p (cpm A g) := by
+    μ * score q (cpm A g) ≤ 3*D*score p (cpm A g) := by
   apply cover_bound h hp hs q hD
   intro S _ u _
   exact (sum_le_sum_of_subset_of_nonneg (subset_univ S)
     (fun v _ _ => le_max_left (0:ℝ) (cpm A g u v))).trans (cap u)
 
-omit [Fintype V] in
-lemma cpm_cut (A : V → V → ℝ) (g : ℝ) (S : Finset V) :
-    cut (cpm A g) S S = cut A S S - g*S.card*((S.card:ℝ)-1) := by
-  have he : ∀ u ∈ S, (∑ v ∈ S, cpm A g u v) = (∑ v ∈ S, A u v) - g*((S.card:ℝ)-1) := by
-    intro u hu
-    have h : ∀ v : V, (if u = v then (0:ℝ) else g) = g - if u = v then g else 0 := by
-      intro v; split_ifs <;> simp
-    simp only [cpm,h,sum_sub_distrib,sum_const,nsmul_eq_mul,sum_ite_eq,hu,if_true]
-    ring
-  unfold cut
-  rw [sum_congr rfl he,sum_sub_distrib,sum_const,nsmul_eq_mul]
-  ring
-
 /-- A size-independent bound via the largest induced average weighted degree. -/
 theorem sparse_ratio [Fintype L] [Fintype M] [DecidableEq M] (h : GapGraph A g μ ρ)
     (hp : Dense p (cpm A g)) (hs : Separated p (cpm A g)) (q : V → M)
     {D : ℝ} (hD : 0 ≤ D) (cap : ∀ S, cut A S S ≤ D*S.card) :
-    μ * score q (cpm A g) ≤ 4*(ρ*D/g)*score p (cpm A g) := by
+    μ * score q (cpm A g) ≤ 3*(ρ*D/g)*score p (cpm A g) := by
   have hr := h.gap.le.trans h.cap
   apply cover_bound h hp hs q (div_nonneg (mul_nonneg hr hD) h.pos.le)
   intro S hh u hu
@@ -108,9 +98,9 @@ theorem sparse_ratio [Fintype L] [Fintype M] [DecidableEq M] (h : GapGraph A g �
     refine sum_le_sum fun v _ => ?_
     by_cases he : u = v
     · subst v; simp [posWeight,cpm,h.diag]
-    · rw [if_neg he,sub_zero]
+    · rw [ite_eq_right he,sub_zero]
       exact max_le hr (h.range u v).2
-  rw [sum_sub_distrib,sum_const,nsmul_eq_mul,sum_ite_eq,if_pos hu] at e
+  rw [sum_sub_distrib,sum_const,nsmul_eq_mul,sum_ite_eq,ite_eq_left hu] at e
   apply e.trans
   rw [le_div_iff₀ h.pos]
   linarith [mul_le_mul_of_nonneg_left hsize.le hr]

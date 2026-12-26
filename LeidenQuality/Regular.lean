@@ -1,5 +1,9 @@
-import LeidenQuality.Moves
-import LeidenQuality.Realization
+module
+
+public import LeidenQuality.Moves
+public import LeidenQuality.Realization
+
+@[expose] public section
 noncomputable section
 open Finset
 namespace Leiden.Modularity

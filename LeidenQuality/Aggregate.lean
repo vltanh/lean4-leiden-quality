@@ -1,4 +1,8 @@
-import LeidenQuality.Cuts
+module
+
+public import LeidenQuality.Cuts
+
+@[expose] public section
 
 /-! Refinement may form any collection of pieces inside the old
 communities. The quotient uses sums of the original signed weights. -/

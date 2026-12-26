@@ -1,5 +1,9 @@
-import LeidenQuality.Sparsity
-import Mathlib.Data.Real.Archimedean
+module
+
+public import LeidenQuality.Sparsity
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+
+@[expose] public section
 /-! A grid of stars, with a clique in each column. All statements
     below use the same pair score as the general lower bound. -/
 noncomputable section
@@ -7,8 +11,8 @@ open Finset
 namespace Leiden.Star
 variable {a b : ℕ}
 abbrev Pt (b a : ℕ) := Fin b × Fin a
-def row : Pt b a → Fin b := Prod.fst
-def col : Pt b a → Fin a := Prod.snd
+abbrev row : Pt b a → Fin b := Prod.fst
+abbrev col : Pt b a → Fin a := Prod.snd
 
 def hub (o : Fin a) (u : Pt b a) : ℝ := if u.2 = o then 1 else 0
 
@@ -25,20 +29,22 @@ theorem simple (o : Fin a) :
   · intro u v
     unfold adj
     by_cases h : u.1 = v.1
-    · rw [if_pos h,if_pos h.symm]; ring
-    · rw [if_neg h,if_neg (Ne.symm h)]
+    · rw [ite_eq_left h,ite_eq_left h.symm]; ring
+    · rw [ite_eq_right h,ite_eq_right (Ne.symm h)]
       by_cases k : u.2 = v.2 <;> simp [k,Ne.symm]
-  · intro u; unfold adj; rw [if_pos rfl]; unfold hub; split <;> norm_num
+  · intro u; unfold adj; rw [ite_eq_left rfl]; unfold hub; split <;> norm_num
 
 lemma sum_row (i : Fin b) (f : Pt b a → ℝ) :
     (∑ u ∈ block row i, f u) = ∑ j, f (i,j) := by
-  simp only [block,row,sum_filter,Fintype.sum_prod_type]
+  rw [block, sum_filter, Fintype.sum_prod_type]
+  simp only [row]
   rw [sum_comm]
-  simp only [sum_ite_eq',mem_univ,if_true]
+  simp only [sum_ite_eq',mem_univ,ite_true]
 
 lemma sum_col (j : Fin a) (f : Pt b a → ℝ) :
     (∑ u ∈ block col j, f u) = ∑ i, f (i,j) := by
-  simp only [block,col,sum_filter,Fintype.sum_prod_type,sum_ite_eq',mem_univ,if_true]
+  rw [block, sum_filter, Fintype.sum_prod_type]
+  simp only [col,sum_ite_eq',mem_univ,ite_true]
 
 lemma card_row (a : ℕ) (i : Fin b) :
     ((block (row (a:=a)) i).card:ℝ) = a := by
@@ -65,14 +71,14 @@ lemma sums (o : Fin a) (g : ℝ) (i : Fin b) (S T : Finset (Pt b a))
     have e1 : u.1 = i := (mem_filter.mp (hs hu)).2
     have e2 : v.1 = i := (mem_filter.mp (ht hv)).2
     unfold cpm adj
-    rw [if_pos (e1.trans e2.symm)]
+    rw [ite_eq_left (e1.trans e2.symm)]
     split_ifs <;> ring
   have hh : ∀ u ∈ S, ∑ v ∈ T, cpm (adj o) g u v =
       T.card * hub o u + (∑ v ∈ T, hub o v) - 2*hub o u*(∑ v ∈ T, hub o v) -
        T.card*g + g := by
     intro u hu
     rw [e u hu]
-    simp only [sum_add_distrib,sum_sub_distrib,sum_ite_eq,if_pos (hst hu),← mul_sum,
+    simp only [sum_add_distrib,sum_sub_distrib,sum_ite_eq,ite_eq_left (hst hu),← mul_sum,
       sum_const,nsmul_eq_mul]
   unfold cut
   rw [sum_congr rfl hh]
@@ -89,16 +95,16 @@ theorem dense (o : Fin a) {g : ℝ} (hg : 0 < g) (ha : g*((a:ℝ)-1) ≤ 1) :
   have h0 : 0 ≤ (S.card:ℝ) := Nat.cast_nonneg _
   have hi : (i,o) ∈ block row i := mem_own row (i,o)
   rw [sums o g i S S hs hs (Subset.refl _),sums o g i S _ hs (Subset.refl _) hs,
-    if_pos hi,card_row]
+    ite_eq_left hi,card_row]
   by_cases e : (i,o) ∈ S
-  · rw [if_pos e]
+  · rw [ite_eq_left e]
     by_cases he : (S.card:ℝ) = a
     · rw [he]
     have hk1 : (S.card:ℝ)+1 ≤ a := by
       exact_mod_cast (Nat.succ_le_of_lt (by exact_mod_cast lt_of_le_of_ne hk he : S.card < a))
     have hv : 0 ≤ 1-g*(S.card:ℝ) := by nlinarith
     linarith [mul_nonneg (sub_nonneg.mpr hk) hv]
-  · rw [if_neg e]
+  · rw [ite_eq_right e]
     have hv : 0 ≤ 1-g*((a:ℝ)-S.card) ∨ (S.card:ℝ) = 0 := by
       by_cases hh : S.card = 0
       · right; simp [hh]
@@ -123,7 +129,7 @@ theorem stable_rows (o : Fin a) {g : ℝ} (hg : 0 < g) (ha : g*((a:ℝ)-1) ≤ 1
     intro k
     have hn : u ≠ (j,k) := fun he => h (congrArg Prod.fst he)
     simp [cpm,adj,h,hn]
-  simp only [e,sum_sub_distrib,sum_ite_eq,mem_univ,if_true,sum_const,nsmul_eq_mul,
+  simp only [e,sum_sub_distrib,sum_ite_eq,mem_univ,ite_true,sum_const,nsmul_eq_mul,
     card_univ,Fintype.card_fin]
   linarith
 
@@ -134,7 +140,7 @@ theorem rows_value (o : Fin a) (g : ℝ) :
     intro i
     have hi : (i,o) ∈ block row i := mem_own row (i,o)
     rw [sums o g i _ _ (Subset.refl _) (Subset.refl _) (Subset.refl _),
-      if_pos hi,card_row]; ring
+      ite_eq_left hi,card_row]; ring
   simp only [score_fibres,h,sum_const,nsmul_eq_mul,card_univ,Fintype.card_fin]
   ring
 
@@ -146,7 +152,7 @@ theorem columns_value (o : Fin a) (g : ℝ) :
     by_cases h : i = j
     · subst j; simp [cpm,(simple (b:=b) o).2.2]
     · simp [cpm,adj,h]
-  simp only [score_fibres,cut,sum_col,e,sum_sub_distrib,sum_ite_eq,mem_univ,if_true,
+  simp only [score_fibres,cut,sum_col,e,sum_sub_distrib,sum_ite_eq,mem_univ,ite_true,
     sum_const,nsmul_eq_mul,card_univ,Fintype.card_fin]
   ring
 

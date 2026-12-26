@@ -1,0 +1,303 @@
+\section{Bounds from splits and merges}\label{general}
+Let $N$ be the number of vertices in nonsingleton blocks of $P$.
+The proof of the lower bound in Theorem~\ref{mainA} has two parts.
+First we show that each nonsingleton block earns a score at least
+proportional to its size. We then show that any improvement over $P$
+must come from pairs between old blocks, with at least one of the
+$N$ vertices as an endpoint. The same argument gives bounds in
+terms of degree and sparsity.
+
+\subsection{A guarantee for a given partition}
+\begin{theorem}\label{uniform}
+Let $P$ be uniformly dense and separated. For a simple unweighted graph
+of maximum degree $\Delta$ and maximum induced average degree
+$d=\max_{S\ne\varnothing}2e(S)/|S|$,
+\begin{equation}\label{three}
+ \frac{H^*}{H(P)}\le
+ \min\{1+\tfrac32\gamma(2n-N-2),\ 3\Delta,\ 3d/\gamma\}.
+\end{equation}
+In particular $H(P)/H^*\ge 1/(1+3\gamma n)$.
+
+More generally suppose $A$ is symmetric with zero diagonal, has at
+least one edge, and every positive edge has weight in
+$[\gamma+\mu,\gamma+\rho]$, where $0<\mu\le\rho$ and all other
+weights are zero. Let $e(S)$ sum edge weights, use the same definition
+of $d$, and put $D_+=\max_u\sum_v\max\{w_{uv},0\}$. Then
+\begin{align}
+ H(P)&\ge \mu N/3,\label{mass}\\
+ \frac{H^*}{H(P)}&\le
+ \min\left\{1+\frac{3\gamma\rho(2n-N-2)}{2\mu(\gamma+\rho)},
+       \frac{3D_+}{\mu},\frac{3\rho d}{\mu\gamma}\right\}.
+ \label{weighted}
+\end{align}
+For a nonsingleton block $C$ the bound $H(C)\ge\mu|C|/3$ is sharp.
+Equality holds precisely when $\mu=\gamma$ and $C$ induces a path
+on three vertices whose edges both have weight $2\gamma$.
+\end{theorem}
+\begin{proof}
+\emph{Contribution of a block.}
+For one nonsingleton block $C$ of size $k$, put $D=\gamma(k-1)$,
+$d_v=\sum_{u\in C} A_{uv}$, $x_v=d_v-D$ and $X=\sum_{v\in C}x_v=2H(C)$.
+The cuts isolating a vertex or the ends of an edge give
+$x_v\ge0$ and $x_u+x_v\ge2w_{uv}\ge2\mu$ on each internal edge.
+In particular each vertex has a neighbor in $C$. Define
+\[
+ L=\mu-D/2,\qquad T=\mu+D/2,\qquad y_v=\min\{T,\max\{L,x_v\}\}.
+\]
+On an edge we still have $y_u+y_v\ge2\mu$, since if either
+endpoint is lowered it receives $T$ and the other receives at
+least $L$. The key point is that $\sum_v y_v\le X$.
+
+Indeed, a vertex with $x_v<L$ has $D<2\mu$ and
+$d_v<T<2(\gamma+\mu)$. It has just one neighbor in $C$.
+Group these vertices by that neighbor. Fix a nonempty group $S$
+of size $\ell$ with common neighbor $u$. Write $Z=\sum_{v\in S}x_v$.
+For any $B\subseteq C$, the split inequality gives
+$2H(B)\le\sum_{v\in B}x_v$. Applying it to $B=S\cup\{u\}$ gives
+\[
+ x_u\ge Z+\ell\big(2D-(\ell+1)\gamma\big).
+\]
+Each $x_v$ in $S$ is at least $\max\{0,\mu+\gamma-D\}$.
+Thus $2Z\ge(\ell+1)(\mu+\gamma-D)$ and
+\[
+ x_u-T-\sum_{v\in S}(L-x_v)
+ \ge(\ell-1)\big(3D/2-(\ell+1)\gamma\big)\ge0 .
+\]
+For $\ell=1$ the product vanishes. Otherwise $k\ge3$ and
+$\ell+1\le k\le3(k-1)/2$. Each group therefore gains at most
+the decrease at its own neighbor. This proves the claim.
+
+Multiply the pair inequality by $A_{uv}$ and sum over unordered edges.
+It follows that
+\[
+ \mu(kD+X)\le\sum_v d_vy_v
+ =D\sum_vy_v+\sum_v x_vy_v\le(3D/2+\mu)X.
+\]
+Hence $X\ge2\mu k/3$. Summing proves~\eqref{mass}. Separation
+precludes positive edges between singletons, so $N>0$.
+
+In equality, $y_v=T$ whenever $x_v>0$ and $y_u+y_v=2\mu$ on every
+edge. Each edge therefore joins a positive surplus to a zero surplus.
+At the latter endpoint $y_v=L\ge0$, so $D\le2\mu$. Its degree weight
+$D$ lies on just one edge, of weight at least $\gamma+\mu$.
+Every proper nonempty cut has an edge because $\gamma>0$, so $C$ is
+a star. Consequently
+\[
+ 2\mu k/3=X=(k-2)D\ge(k-1)\mu,
+\]
+using $D=\gamma(k-1)\ge\gamma+\mu$. Thus $k=3$ and $\gamma=\mu$.
+Conversely the stated path has $H(C)=\mu$ and every split costs
+at least zero.
+
+\smallskip\noindent\emph{Potential gains between blocks.}
+The next step works for any symmetric signed weights in
+$[-\gamma,\rho]$ with zero diagonal. Put $\lambda=\gamma\rho/(\gamma+\rho)$
+and let $F$ count unordered pairs in different blocks of $P$ with at
+least one endpoint in a nonsingleton block. For every partition $Q$,
+\begin{equation}\label{expose}
+ H(Q)\le H(P)+\lambda F,\qquad
+ 2F=2nN-N^2-\sum_{C\in P:\,|C|\ge2}|C|^2\le N(2n-N-2).
+\end{equation}
+Here $P\wedge Q$ denotes the common refinement into nonempty
+intersections. The contribution to $H(Q)$ from pairs inside old
+blocks is $H(P\wedge Q)$. In each block $C\in P$, sum the split
+inequalities for $C\cap D$ over $D\in Q$. Each pair separated by this
+refinement is counted twice. Thus $H(P\wedge Q)\le H(P)$. Pairs between
+two singletons contribute at most zero. For every remaining cross pair,
+\[
+ \one_{\{u\sim_Q v\}} w_{uv}\le\max\{0,w_{uv}\}
+ \le \lambda+\frac{\rho}{\gamma+\rho}w_{uv}.
+\]
+The last line is the chord of the positive part on the stated interval.
+Here $u\sim_Q v$ means that $u$ and $v$ belong to the same block of $Q$.
+Summing over each pair of old blocks makes the linear term nonpositive.
+For the count subtract all within-block pairs and all pairs of
+singletons from $\binom n2$. Use \eqref{mass} in \eqref{expose}.
+
+\smallskip\noindent\emph{Degree and sparsity.}
+Every positive pair touches one of the $N$ vertices. Charging
+such pairs in $Q$ to these endpoints gives $H(Q)\le ND_+$.
+One may discard nonpositive blocks of $Q$ in this upper estimate.
+A surviving block $S$ satisfies $\gamma(|S|-1)<2e(S)/|S|\le d$.
+Each vertex in it therefore contributes at most $\rho d/\gamma$ to the
+charge. This gives \eqref{weighted}. Take $\mu=\rho=1-\gamma$ for
+\eqref{three}.
+\end{proof}
+
+\begin{example}[Vanishing edge margin]\label{four}
+Place four vertices in a square array. Give the two row edges weight
+$\gamma+x$, the two column edges weight $\gamma+y$ and the diagonals
+weight zero, where $0<x<y<\min\{\gamma,1-\gamma\}$. A row split costs
+$x$ and moving a vertex to the other row would earn $y-\gamma<0$
+before paying this cost. A whole-row merge earns $2(y-\gamma)<0$.
+Rows are strictly subset optimal, with quality $2x$ against at least
+$2y$ for the optimum. Let $x$ decrease to zero with $y$ fixed. Thus
+even weights in $[0,1]$ on four vertices admit no uniform positive
+factor. The additive estimate \eqref{expose} remains valid.
+\end{example}
+
+\subsection{The joint dependence on size and resolution}
+\begin{theorem}\label{joint}
+For every $n\ge2$ and $0<\gamma<1$, the following bounds hold
+for $R(n,\gamma)$, also when restricted to connected graphs or
+when subset optimality is relaxed to uniform density and separation.
+\[
+ \frac1{1+3\gamma n}\le R(n,\gamma)\le
+ \min\left\{1,\frac4{1+\gamma n}\right\}.
+\]
+The constant $4$ is optimal uniformly over $n$ and $\gamma$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{uniform} gives the lower bound.
+Put $a=\lceil1/\gamma\rceil$ and $b=\lfloor n/a\rfloor$.
+Then $\gamma(a-1)<1\le\gamma a$ and $n\le a(b+1)-1$, so
+$1+\gamma n\le2(b+1)$. If $b\le1$, use an optimal partition.
+If $a=b=2$, then $n\in\{4,5\}$ and $\gamma\ge1/2$. Join two centers
+and give each a private leaf, with any remaining vertex a leaf of
+the first center. Pair the centers and leave the leaves separate.
+A center can only exchange partners at equal gain, and a merge
+offers at most $1-2\gamma\le0$. Thus the partition is subset optimal.
+Pairing each center with a leaf doubles the score, and
+$1/2\le4/(1+\gamma n)$.
+
+In the remaining cases $b\ge2$.
+Use $b$ rows of $a$ vertices. Put a star in each row,
+with its center in the first column, and a clique in each column.
+Attach each leftover vertex as a private neighbor of the first center.
+Take the rows and the leftover singletons as $P$. A row cut separating
+$k$ leaves from the center costs $k(1-\gamma(a-k))\ge0$.
+Every row vertex has exactly one neighbor in each other row, so
+a set of $j$ vertices gets $j(1-\gamma a)\le0$ by joining that row
+before paying its split cost. Each private singleton also gets at
+most $1-\gamma a\le0$ by joining a row. In the reverse direction only
+a set containing the first center can earn positive weight from a
+singleton. For $1\le j<a$ its split costs
+$(a-j)(1-\gamma j)\ge1-\gamma j$, enough to cover that offer.
+The whole row gets at most $1-\gamma a$. This proves subset
+optimality, and the graph is connected.
+For the column partition $Q$ with the same singleton blocks,
+\[
+ H(P)=\tfrac12 b(a-1)(2-\gamma a),\qquad
+ H(Q)=\tfrac12 ab(b-1)(1-\gamma).
+\]
+Subtracting $(a-1)(2-\gamma a)$ from $a(1-\gamma)$ gives
+$(a-2)(\gamma a-1)\ge0$. Hence $H(P)/H^*\le1/(b-1)$.
+For $b\ge3$ this suffices since $2(b+1)\le4(b-1)$.
+For $b=2$ and $a\ge3$, put $e=\gamma a-1\ge0$ and
+$z=H(P)/H(Q)=(a-1)(1-e)/(a-1-e)$. As $n\le3a-1$,
+\begin{align*}
+ (a-1-e)\big[4-(1+\gamma n)z\big]
+ &\ge (a-1)/a+(a-5)e+(3-1/a)(a-1)e^2\\
+ &\ge 2/3-2e+2e^2>0 .
+\end{align*}
+Finally, for $n=3$ and $\gamma>1/2$ every uniformly dense,
+separated partition is optimal. A triangle must stay intact.
+With one or two edges a nonsingleton block must be an edge, and
+one such block is necessary. Hence $(1+3\gamma)R(3,\gamma)$ tends
+to $4$ as $\gamma$ tends to one.
+\end{proof}
+If $\gamma n\to0$, every such ratio
+tends to one. For example, in the smaller range
+$\gamma\lfloor n^2/4\rfloor<1$ the answer is exactly one. Any edge
+between two blocks would force an improving merge. Uniform density
+forbids a disconnected block, so $P$ consists of the connected
+components. These are optimal since an optimum also satisfies both
+conditions.
+
+\subsection{Which sparsity conditions protect quality?}
+\begin{theorem}\label{caps}
+Over graphs of arbitrary finite size with maximum degree at most
+$\Delta\ge1$ the worst subset optimal ratio is $\Theta(1/\Delta)$.
+Over graphs of degeneracy at most $D\ge3$ it is $\Theta(\gamma/D)$.
+Both statements have absolute constants for $0<\gamma<1$.
+\end{theorem}
+\begin{proof}
+A $D$-degenerate graph permits repeated deletion of a vertex of current
+degree at most $D$ in every induced subgraph. Counting the deleted
+edges gives $d\le2D$. This and \eqref{three} give the lower bounds.
+
+For the degree upper bound assume $\Delta\ge3$ and set $b=\Delta-1$,
+$a=\lceil1/\sqrt{\gamma}\rceil$. Thus $1\le\gamma a^2<4$.
+Choose a prime $q\ge\max\{a,b\}$.
+Use rows $(i,x)$ for $0\le i<b$, $x\in\mathbb F_q$, with a path on
+positions $0\le j<a$ inside each row. For each $j$ and $y\in\mathbb F_q$
+make a clique of the $b$ vertices at position $j$ with $x+ij=y$.
+A pair of distinct rows has at most one connecting edge since two
+different affine functions coincide at most once. A proper nonempty
+fragment of $k$ vertices cuts at least one path edge, so its split cost
+is at least $1-\gamma k(a-k)>0$ by $\gamma a^2<4$.
+Its offer to another row is at most $1-\gamma ka$, leaving a net gain
+at most $-\gamma k^2$. The whole row has offer at most
+$1-\gamma a^2\le0$. The maximum degree is at most $b+1$.
+Rows score at most $n$ whereas cliques score $n(b-1)(1-\gamma)/2$.
+For $\gamma\le1/2$ this yields ratio at most $4/(b-1)$.
+For $\gamma>1/2$ we have $a=2$ and ratio at most $1/(b-1)$.
+Since $b-1=\Delta-2\ge\Delta/3$ for $\Delta\ge3$, the upper
+constant is absolute. The trivial upper bound covers $\Delta=1,2$.
+
+For the degeneracy upper bound when $\gamma>1/4$, use this degree
+construction with $\Delta=D$. Otherwise take $D$ rows of width
+$a=\lceil1/\gamma\rceil$. Within each row put a star and add a path
+through all its leaves. Put no edges between rows. In each column
+add $T=\lfloor D/\gamma\rfloor-D$ new independent vertices, each
+adjacent just to the $D$ original vertices of that column.
+Peel the new vertices first and then path endpoints to see degeneracy
+at most $D$.
+
+Use rows and new singletons as $P$. Every proper nonempty row cut
+costs at least $1-\gamma$. Indeed the star cut is nonnegative and a
+split of the leaves cuts a path edge. Isolating the center costs
+$(a-1)(1-\gamma)$. An offer to a singleton is at most $1-\gamma$
+and the entire row gets at most $1-\gamma a\le0$. This last estimate
+also controls a singleton joining a row. No other transfer can gain an edge. We have $H(P)\le2Da$, whereas
+grouping each column with its new vertices gives per column
+\[
+ DT-\gamma\binom{D+T}{2}\ \ge\
+ \frac{D^2}{2\gamma}-D^2-D\ \ge\ \frac{D^2}{8\gamma}.
+\]
+Indeed $D/\gamma-1\le D+T\le D/\gamma$ gives the first inequality,
+and $D\ge3$, $\gamma\le1/4$ give the second. Thus the ratio is at
+most $16\gamma/D$ in this range.
+\end{proof}
+
+\subsection{A guarantee from smaller cuts}\label{lower}
+There is an alternative when only a few types of move have been
+tested. It also gives a useful blockwise estimate for
+Section~\ref{ins}.
+\begin{theorem}\label{lowerth}
+For a partition of an unweighted graph assume that no split isolating
+a vertex or the endpoints of an internal edge improves quality, and
+that no move from a singleton block improves it. Let $\delta_C$ be the minimum degree within $C$ and $k_C=|C|$. Then
+\begin{align}
+ H(P)&\ge \frac{1-\gamma}{2}
+      \sum_{C:k_C\ge2}\min\{k_C,2\delta_C\},\label{local}\\
+ \frac{H(P)}{H^*}&\ge
+ \frac{2\gamma}{(1+\gamma)\max(1,2\gamma)n}.\label{ratio}
+\end{align}
+\end{theorem}
+\begin{proof}
+Fix a block of size $k\ge2$. Write $c=1-\gamma$ and
+$x_v=d_C(v)-\gamma(k-1)$. The cut conditions give $x_v\ge0$ and
+$x_u+x_v\ge2c$ on every internal edge, including the case $k=2$.
+Take a vertex of minimum excess $x$. If $x\ge c$ the sum of excesses
+is at least $kc$. Otherwise every one of its at least $\delta_C$
+neighbors has excess at least $2c-x$, so
+\[
+ 2H(C)=\sum_v x_v\ge kx+2\delta_C(c-x)
+ \ge c\min\{k,2\delta_C\}.
+\]
+In particular $\delta_C\ge\max\{1,\gamma(k-1)\}\ge\gamma k/(1+\gamma)$.
+This proves \eqref{local} and implies the integer bound
+$H(C)\ge c\min\{\lceil\gamma(k-1)\rceil,\lfloor k/2\rfloor\}$.
+
+Let $N$ be the number of vertices in nonsingleton blocks. Singleton
+vertices are independent, and each has at most $\gamma|D|$ neighbors
+in every nonsingleton block $D$. Consequently $N>0$ and
+\[
+ 2m\le N(N-1)+2\gamma N(n-N)\le \max(1,2\gamma)nN.
+\]
+Use $H^*\le cm$ and \eqref{local} to obtain \eqref{ratio}.
+\end{proof}
+For $\gamma>1/2$ the integer bound $\delta_C>(k-1)/2$ even gives
+$H(P)/H^*\ge1/(2\gamma n)$. At $\gamma=1/2$, \eqref{ratio} gives
+$2/(3n)$. We do not determine the sharp leading constant for CPM.

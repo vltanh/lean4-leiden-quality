@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 930 324" role="img" aria-labelledby="title desc">
+  <title id="title">How the hub forces a row</title>
+  <desc id="desc">Both panels show the same three by three grid of ordinary vertices with a square hub joined to each row. Singleton blocks give way to full rows under every covering visit order at standard resolution.</desc>
+  <defs>
+    <g id="row" fill="none" stroke-width="2.2" stroke-linecap="round">
+      <path d="M0 0H172 M0 0Q86 39 172 0" stroke="#19556b"/>
+      <path d="M0 0Q136 -46 272 0M86 0Q179 42 272 0M172 0H272" stroke="#b54d22"/>
+      <g fill="#19556b" stroke="#fff">
+        <circle r="9"/><circle cx="86" r="9"/><circle cx="172" r="9"/>
+      </g>
+      <rect x="262" y="-10" width="20" height="20" rx="3" fill="#b54d22" stroke="#fff"/>
+    </g>
+    <path id="column" d="M0 0V160M0 0Q-42 80 0 160" stroke="#849fAA" stroke-width="1.6" fill="none"/>
+    <g id="grid">
+      <use xlink:href="#column"/><use xlink:href="#column" x="86"/><use xlink:href="#column" x="172"/>
+      <use xlink:href="#row"/><use xlink:href="#row" y="80"/><use xlink:href="#row" y="160"/>
+    </g>
+    <rect id="block" x="-34" y="-31" width="340" height="62" rx="15" fill="#e5f2f3" stroke="#41858d" stroke-width="1.5"/>
+  </defs>
+  <rect width="930" height="324" fill="#fbfcfa" rx="12"/>
+  <g font-family="DejaVu Sans, sans-serif" text-anchor="middle" fill="#153848">
+    <g font-weight="bold" font-size="19">
+      <text x="214" y="34">Singleton start</text>
+      <text x="716" y="34">After a covering sequence</text>
+    </g>
+    <use xlink:href="#grid" x="78" y="86"/>
+    <path d="M410 166H513M499 153L513 166L499 179" stroke="#497483" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+    <g transform="translate(580 86)">
+      <use xlink:href="#block"/><use xlink:href="#block" y="80"/><use xlink:href="#block" y="160"/>
+      <use xlink:href="#grid"/>
+    </g>
+    <g font-size="15">
+      <text x="214" y="305">The square hub has the lowest degree.</text>
+      <text x="716" y="305">Each row forms a single community.</text>
+    </g>
+  </g>
+</svg>

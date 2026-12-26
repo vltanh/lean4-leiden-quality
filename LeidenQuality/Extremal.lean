@@ -1,4 +1,8 @@
-import LeidenQuality.Deterministic
+module
+
+public import LeidenQuality.Deterministic
+
+@[expose] public section
 
 /-! Connectivity after deleting vertices, and bounds for the exact
     standard-modularity optimum in the tall regime. -/

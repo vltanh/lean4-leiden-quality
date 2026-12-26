@@ -1,0 +1,232 @@
+\section{What arbitrary insertions guarantee}\label{ins}
+The column examples suggest examining what is left inside each old
+community when an optimal partition cuts through it. The common
+refinement measures exactly this contribution.
+\begin{proposition}[{\cite[Lemma 14]{cc}}, signed form]\label{meet}
+For an insertion-stable $P$ and any partition $Q$, with $P\wedge Q$
+the nonempty intersections of their blocks,
+\[
+ H(Q)+H(P\wedge Q)\le 2H(P),\qquad \dis(P)\le2\dis(Q).
+\]
+Consequently if the meet with some optimum has nonnegative quality,
+then $H(P)\ge H^*/2$.
+\end{proposition}
+\begin{proof}
+Sum the gains of inserting each block of $Q$ separately into the
+original $P$. A pair joined only by $Q$ contributes its weight once,
+a pair joined only by $P$ contributes minus twice its weight, and
+every other pair contributes zero. This gives the first inequality.
+The difference $H(P)-H(P\wedge Q)$ is the weight of pairs joined by $P$ and cut by
+$Q$, bounded by the cost of cut edges of $Q$. Hence
+$\dis(P)-\dis(Q)=H(Q)-H(P)\le\dis(Q)$, the known bound of \cite{cc}.
+\end{proof}
+The meet in Corollary~\ref{prism} consists of independent cells, so its
+quality is $-\gamma ab\binom t2$. The meet inequality is tight there.
+Indeed each full column has zero insertion gain.
+
+\subsection{Why the inverse-linear rate is exceptional}
+One can bound the negative contribution of the common refinement by
+showing that large stable blocks must earn a substantial positive score.
+Let $p$ be the density of the induced graph on a block $C$ of size
+$k\ge2$. Its positive discrepancy is
+$\disc(C)=\max_{U\subseteq C}(e(U)-p\binom{|U|}{2})$.
+\begin{lemma}\label{disc}
+For a uniformly dense block $C$, $H(C)\ge\disc(C)$.
+\end{lemma}
+\begin{proof}
+Summing singleton cuts gives $p\ge\gamma$. For $U\subseteq C$ set
+$T=C\setminus U$ and $c=w(T,U)$. Then $c\ge0$ and the singleton
+cuts in $T$ sum to $2H(T)+c\ge0$. Therefore
+$H(C)-H(U)=H(T)+c\ge0$. Finally $H(U)\ge e(U)-p\binom{|U|}2$.
+\end{proof}
+
+\begin{theorem}\label{nonexception}
+For every fixed $\gamma\in(0,1)$ outside
+$\{1-1/r:r=2,3,\ldots\}$, every insertion-stable partition satisfies
+\[
+ \frac{H(P)}{H^*}=
+ \begin{cases}
+  \Omega_\gamma(n^{-2/3}),&\gamma<1/2,\\
+  \Omega_\gamma(n^{-3/4}),&\gamma>1/2 .
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+We first show $H(C)\ge c_\gamma k^{1+\alpha}$ for each nonsingleton block,
+with $\alpha=1/3$ and $1/4$, respectively. If $p\ge\gamma+\eta$ for
+a sufficiently small fixed $\eta>0$, this follows from
+$H(C)=(p-\gamma)\binom{k}{2}$.
+
+Otherwise, for $\gamma<1/2$ take $\gamma+\eta<1/2$. The average
+degree $d=p(k-1)$ is $\Theta_\gamma(k)$, between 1 and
+$(1/2-\eps)k$ for large $k$ and some $\eps>0$.
+Janzer, Tomon and Yip \cite[Theorem 1.2]{jty} give
+$\disc(C)=\Omega_\eps(kd^{1/3})$. Apply Lemma~\ref{disc}.
+
+For $\gamma>1/2$ the distance of $\gamma$ from
+$\{1-1/r:r=1,2,\ldots\}\cup\{1\}$ is positive. Choose $\eta$ less than a
+quarter of that distance. A balanced complete $r$-partite graph on
+$k$ vertices has density $1-1/r+O(1/k)$ uniformly for $1\le r\le k$.
+Indeed the sum of the squared part sizes differs from $k^2/r$ by at
+most $r/4$. Thus for all large $k$ even the edge counts differ from
+those of every Tur\'an graph by $\Omega_\gamma(k^2)$. Xu and Zhou~\cite[Theorem 1.2]{xz}
+and independently Yip~\cite[Theorem 1.4]{yip} give $\disc(C)=\Omega_\gamma(k^{5/4})$.
+In both cases reduce $c_\gamma$ to handle bounded $k$ using
+\eqref{local}.
+
+For any $Q$ the negative contribution of intersections within each $C$
+is bounded in magnitude by $\gamma\binom{k}{2}$. Hence
+\[
+ -H(P\wedge Q)\le\frac{\gamma}{2}\sum_{C:k\ge2} k^2
+ \le \frac{\gamma}{2c_\gamma} n^{1-\alpha}H(P).
+\]
+Apply Proposition~\ref{meet} to an optimum.
+\end{proof}
+
+\subsection{An explicit construction at every resolution}\label{affine}
+\begin{theorem}\label{all}
+For every fixed $0<\gamma<1$ and all sufficiently large $n$ there is an
+unweighted graph of vertex connectivity $\Omega_\gamma(n)$
+with a strictly insertion-stable partition $P$ satisfying
+$H(P)/H^*=O_\gamma(n^{-1/2})$.
+\end{theorem}
+\begin{proof}
+We first work at $n=6q^2$, with $q$ a power of two and $t=q^2$.
+Choose $\sigma=\min(\gamma,1-\gamma)/2$ and $\tau=3\sigma/4$.
+Use three rows, each split into two cells of $t$ vertices, called
+the two sides. The comparison partition groups by side.
+
+\smallskip\noindent\emph{Cell matrices.}
+Index a cell by the points of the affine plane $\mathbb F_q^2$.
+For a choice of $h$ of the $q+1$ directions, join distinct points if
+the line through them has a chosen direction. The symmetric matrix
+$D_h$ has degree $h(q-1)$ and operator norm at most $q$ on the
+orthogonal complement of constants. To see this, write $P_j$ for the
+orthogonal projection averaging on lines of direction $j$. For two
+distinct directions $P_iP_j=J/t$ since two such lines intersect once.
+On mean-zero functions the $P_j$ are therefore mutually orthogonal,
+and $D_h=q\sum_{j\ {\rm chosen}}P_j-hI$. This proves the norm bound
+for $1\le h\le q$. A copy of this matrix between cells gives a regular
+bipartite graph. The same direction choices can be reused.
+
+Write $D(d)$ for the matrix of degree $d$, suppressing the choice
+of directions. For $j=0,1$ set
+\[
+ d_j=(q-1)\left(\left\lceil
+ \frac{(\gamma-(-1)^j\sigma)t}{q-1}\right\rceil+3\right),
+ \qquad
+ e_j=(q-1)\left(\left\lceil
+ \frac{(\gamma+(-1)^j\tau)t}{q-1}\right\rceil-1\right).
+\]
+For large enough $q$ all four direction counts lie in $[1,q]$, since
+the target densities are fixed strictly between zero and one.
+The strict downward rounding of $e_j$ makes $e_0+e_1<2\gamma t$.
+Use $D(d_0)$ inside each cell and $D(d_1)$ between sides of one row.
+Use $D(e_0)$ between equal sides of different rows and $D(e_1)$ between
+opposite sides of different rows. This gives a regular simple graph.
+
+\smallskip\noindent\emph{Insertion gain.}
+Let $A$ be the signed matrix within rows, zero elsewhere, and let $B$
+be its between-row counterpart. Subtract $\gamma$ on every distinct
+pair in the corresponding support. The row sum of $A$ is
+$\delta=d_0+d_1-\gamma(2t-1)$. For a selection indicator $x$ the
+gain is exactly
+\begin{equation}\label{form}
+ x^\top(A+B/2)x-\delta\|x\|^2.
+\end{equation}
+Indeed the old cut costs $\delta\|x\|^2-x^\top A x$. We show that
+\eqref{form} is nonpositive for every nonnegative $x$.
+
+All blocks preserve constants and their orthogonal complement.
+On vectors of zero mean in each cell, $J$ vanishes. Each cell has
+two within-row blocks of norm at most $q$ and four between-row blocks
+of norm at most $q/2$ in $A+B/2$, with a possible additional
+$\gamma I$ from the diagonal convention. In fact choosing $q$ large
+gives $1\le h\le q-1$ for all four counts. The two possible
+eigenvalues of $D_h$ on that subspace are $-h,q-h$, so even
+$D_h+\gamma I$ has norm at most $q$. The block row sum of norms
+is thus at most $4q$, bounding the quadratic form by $4q\|x\|^2$
+on this subspace by $2uv\le u^2+v^2$. Rounding gives
+$4q\le\delta\le8q$ for $q\ge4$.
+
+On cell constants take the orthonormal sum and difference of the two
+normalized cell indicators in each row. Write $u_i,v_i$ for these
+coefficients. On row sums the contribution to \eqref{form} is
+\[
+ (e_0+e_1-2\gamma t)\sum_{i<j}u_i u_j\le0 .
+\]
+Here $u_i\ge0$ is essential. Demanding a bound on the largest
+eigenvalue on the entire space could fail because of rounding.
+On differences, the contribution is
+\[
+ (d_0-d_1+\gamma-\delta)\sum_i v_i^2
+ +(e_0-e_1)\sum_{i<j}v_i v_j .
+\]
+Since $0\le e_0-e_1$ and $\sum_{i<j}v_i v_j\le\sum_i v_i^2$ for
+three rows, it suffices that $d_0-d_1+\gamma+e_0-e_1\le\delta$.
+The left side is at most $-2(\sigma-\tau)t+2(q-1)+\gamma$.
+For all sufficiently large $q$ both
+the contrast bound and $4q\le\delta$ are strict. Thus equality is
+possible only for vectors constant within each row and supported on
+at most one row, by strict downward rounding. Among indicators these
+are exactly the insertions leaving the partition unchanged.
+
+\smallskip\noindent\emph{Quality.}
+The rows have quality $3t\delta$ and the sides have quality
+$3tK$, where $K=d_0+2e_0-\gamma(3t-1)\ge\sigma t/2$ by rounding.
+Indeed
+$d_0\ge(\gamma-\sigma)t+3(q-1)$ and
+$e_0\ge(\gamma+\tau)t-(q-1)$, so $2\tau-\sigma=\sigma/2$ gives
+the claim. Thus $H(P)/H^*\le16/(\sigma q)$. For arbitrary sufficiently large $n$
+take the largest power of two with $6q^2\le n$, so that $n<24q^2$,
+and keep all remaining vertices as singletons in both partitions.
+It remains to attach them while preserving strict stability.
+
+\smallskip\noindent\emph{Attachment and connectivity.}
+Fix a power of two $R>40\gamma^{-3/2}$ and put $s=q/R$. Divide
+one core cell into $R^2$ sets of size $s^2$. Assign to each set at
+most $18$ groups of at most $s^2$ extra vertices. This suffices
+since there are fewer than $18q^2$ extra vertices. Between each
+group and its assigned set use the corresponding rows of the
+direction matrix $D_h$ over $\mathbb F_s^2$, with
+$h=\lfloor\gamma s/2\rfloor$. Give the extra vertices no other
+edges. In particular their degree is $h(s-1)=\Theta_\gamma(t)$.
+
+Suppose a selection contains $x>0$ core vertices and $y>0$ extra
+vertices. Write $E$ for the number of selected attachment edges.
+Projecting the two indicators in each attachment onto constants
+and their orthogonal complements gives
+\[
+ E\le(\gamma/2)xy+s\sqrt{18xy}.
+\]
+Indeed the constant term on a pair of sets of selected sizes $u,v$
+is $h(s-1)uv/s^2$, and the remaining term is at most $s\sqrt{uv}$.
+Cauchy--Schwarz gives the display because each core set occurs
+at most $18$ times. The extra gain is
+$E-\gamma xy-\gamma\binom y2$. For $x\ge t/2$ it is negative by
+the degree bound. For $x<t/2$ the squared norm of the core
+indicator orthogonal to cell constants is at least
+$x-x^2/t>x/2$. The core loss is therefore at least $qx/2$, since
+$\delta-4q\ge q$ for large $q$. A nonnegative total gain would
+require $xy\ge E\ge qx/2+\gamma\binom y2$. Thus $y\ge q/2$ and
+$x\ge\gamma y/4$ for large $q$. But then
+$xy\ge\gamma q^2/16>72s^2/\gamma^2$, giving $E<\gamma xy$,
+a contradiction. Selections confined to the extra vertices lose
+unless they are singletons.
+
+Every within-cell and between-cell degree is bounded below by
+$c_\gamma t$ for some constant $c_\gamma>0$. Deleting fewer than
+$c_\gamma t/2$ vertices leaves each component within a cell of
+size at least $c_\gamma t/2$. Two such components of sizes $u,v$
+would have at least $c_\gamma uv-q\sqrt{uv}>0$ edges between them
+by the same projection estimate. Hence each cell remains connected,
+and edges survive between every pair of cells. Decreasing $c_\gamma$
+if necessary, each surviving extra vertex retains a neighbor.
+This proves the connectivity bound.
+\end{proof}
+
+Corollary~\ref{prism} and Proposition~\ref{strict} give the
+inverse-linear rate at the exceptional resolutions.
+Theorem~\ref{nonexception} excludes it everywhere else, while
+Theorem~\ref{all} still rules out a constant lower bound. This proves
+the insertion assertion of Theorem~\ref{mainC}.

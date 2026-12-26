@@ -1,5 +1,9 @@
-import LeidenQuality.Cuts
-import LeidenQuality.Leaves
+module
+
+public import LeidenQuality.Cuts
+public import LeidenQuality.Leaves
+
+@[expose] public section
 
 /-! Stable packings of stars in an incidence graph. Edges between
 centres are unrestricted except for the bound on links between stars. -/
@@ -22,7 +26,7 @@ lemma cross {S T : Finset V} (h : ∀ u ∈ S, u ∉ T) :
     have hn : ∀ v ∈ T, u ≠ v := fun v hv huv => h u hu (huv.symm ▸ hv)
     simp only [cpm,sum_sub_distrib]
     rw [sum_congr (s₁ := T) (g := fun _ => g) rfl
-      (fun v hv => if_neg (hn v hv)),sum_const,nsmul_eq_mul]
+      (fun v hv => ite_eq_right (hn v hv)),sum_const,nsmul_eq_mul]
   unfold cut
   rw [sum_congr rfl e,sum_sub_distrib,sum_const,nsmul_eq_mul]
   ring
@@ -68,13 +72,13 @@ lemma split_cost {core : V → Prop} (free : ∀ u v, ¬core u → ¬core v → 
         obtain ⟨hv',hvn⟩ := mem_sdiff.mp hv
         exact free u v (hs.2.2.2 u (sub hu) hn).1
           (hs.2.2.2 v hv' (fun h => hvn (h.symm ▸ hx))).1
-    rw [if_pos hx,he,hc]; ring
+    rw [ite_eq_left hx,he,hc]; ring
   · have he : ∀ u ∈ S, ∑ v ∈ C \ S, A u v = 1 := by
       intro u hu
       have h := hs.2.2.2 u (sub hu) (fun e => hx (e ▸ hu))
       rw [sum_eq_single_of_mem x (mem_sdiff.mpr ⟨hs.1,hx⟩),sym,h.2]
       exact fun v hv hn => free u v h.1 (hs.2.2.2 v (mem_sdiff.mp hv).1 hn).1
-    rw [if_neg hx,cut,sum_congr rfl he,sum_const,nsmul_eq_mul]; ring
+    rw [ite_eq_right hx,cut,sum_congr rfl he,sum_const,nsmul_eq_mul]; ring
 
 /-- At most two links to another full star are harmless when r ≥ 2. -/
 theorem two_links (h : Threshold g r) (hr : 2 ≤ r) {k e : ℝ}
@@ -112,14 +116,14 @@ theorem stable (h : Threshold g r) (hr : 2 ≤ r) (core : V → Prop)
       · left; exact_mod_cast (Nat.lt_succ_iff.mp hh)
     · by_cases hz : S = ∅
       · simp [hz]
-      have h1 : 1 ≤ (S.card:ℝ) := by exact_mod_cast card_pos.mpr (nonempty_iff_ne_empty.mpr hz)
+      have h1 : 1 ≤ (S.card:ℝ) := by exact_mod_cast card_pos.mpr (ne_empty_iff_nonempty.mp hz)
       exact mul_nonneg (Nat.cast_nonneg _) (by nlinarith [h.before,h.hg])
   refine ⟨dense,?_⟩
   intro i j hij S hs
   have hc := sub_nonneg.mpr (dense i S hs)
   by_cases hz : S = ∅
   · simp [hz,cut]
-  have hk : 1 ≤ S.card := card_pos.mpr (nonempty_iff_ne_empty.mpr hz)
+  have hk : 1 ≤ S.card := card_pos.mpr (ne_empty_iff_nonempty.mp hz)
   have hk' : 1 ≤ (S.card:ℝ) := by exact_mod_cast hk
   rw [cross (by
     intro u hu hv
@@ -143,7 +147,7 @@ theorem stable (h : Threshold g r) (hr : 2 ≤ r) (core : V → Prop)
     have h' := hs hv
     rw [e,mem_singleton] at h'; exact h'.symm ▸ hu
   by_cases hm : x ∈ S
-  · rw [split_cost free sym hx hs,if_pos hm] at hc ⊢
+  · rw [split_cost free sym hx hs,ite_eq_left hm] at hc ⊢
     have hcard := card_le_card hs
     rw [hx.2.2.1] at hcard
     rcases shape j with e|⟨v,e,hv⟩|⟨y,hy⟩

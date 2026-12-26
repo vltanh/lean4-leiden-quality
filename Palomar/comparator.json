@@ -1,0 +1,34 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "theorem_names": [
+    "Quality.volume_formula",
+    "Quality.floor_bounds",
+    "Quality.simple",
+    "Quality.robust",
+    "Quality.deterministic",
+    "Quality.stability_iff",
+    "Quality.covering",
+    "Quality.inheritance",
+    "Quality.weighted_mass",
+    "Quality.weighted_equality",
+    "Quality.weighted_ratio",
+    "Quality.binary_sharp",
+    "Quality.binary_ratio",
+    "Quality.binary_degree",
+    "Quality.binary_sparse",
+    "Quality.star_grids",
+    "Quality.weighted_square",
+    "Quality.order_count",
+    "Quality.meet_bound",
+    "Quality.rook_grids",
+    "Quality.prism"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

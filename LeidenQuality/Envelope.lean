@@ -1,4 +1,8 @@
-import LeidenQuality.Cuts
+module
+
+public import LeidenQuality.Weighted
+
+@[expose] public section
 /-! A signed estimate for the reward recovered across old blocks. -/
 noncomputable section
 open Finset
@@ -35,7 +39,6 @@ theorem mask_sum [Fintype L] (h : Separated p W) :
   · simp [mask,hij]
   · exact mul_nonpos_of_nonneg_of_nonpos (mask_pos p i j) (h i j hij)
 
-def supportSize (p : V → L) := ∑ u, active p u
 def exposure (p : V → L) := ∑ u, ∑ v, mask p (p u) (p v)
 
 lemma mask_eq (p : V → L) (u v : V) :
@@ -45,7 +48,7 @@ lemma mask_eq (p : V → L) (u v : V) :
   · unfold mask flag active
     rw [h]
     split_ifs <;> simp_all
-  · simp only [mask,if_neg h,if_neg (Ne.symm h),sub_zero]; rfl
+  · simp only [mask,ite_eq_right h,ite_eq_right (Ne.symm h),sub_zero]; rfl
 
 theorem exposure_eq (p : V → L) :
     exposure p = 2*(Fintype.card V:ℝ)*supportSize p - supportSize p ^ 2 -
@@ -87,14 +90,14 @@ theorem envelope [Fintype L] [Fintype M] (hp : Dense p W) (hs : Separated p W)
       simp [keep,z,e]
     rw [ew]
     have ha : mask p (p u) (p v) = 1 ∨ (active p u = 0 ∧ active p v = 0) := by
-      rw [mask_eq,if_neg (Ne.symm e)]
+      rw [mask_eq,ite_eq_right (Ne.symm e)]
       rcases active_cases p u with h|h <;> rcases active_cases p v with k|k <;> norm_num [h,k]
     rcases ha with h|⟨h1,h2⟩
     · rw [h]
       split_ifs
       · linarith [mul_le_mul_of_nonneg_left (hi u v) hg]
       · linarith [mul_le_mul_of_nonneg_left (lo u v) hr]
-    · rw [mask_eq,if_neg (Ne.symm e),h1,h2]
+    · rw [mask_eq,ite_eq_right (Ne.symm e),h1,h2]
       have hn : u ≠ v := fun h => e (congrArg p h)
       split_ifs
       · linarith [mul_nonpos_of_nonneg_of_nonpos (add_nonneg hg hr)
@@ -117,25 +120,24 @@ lemma GapGraph.range (h : GapGraph A g μ ρ) (u v : V) :
     -g ≤ cpm A g u v ∧ cpm A g u v ≤ ρ := by
   unfold cpm
   by_cases e : u = v
-  · subst v; rw [h.diag,if_pos rfl]; constructor <;> linarith [h.pos,h.cap,h.gap]
-  rw [if_neg e]
+  · subst v; rw [h.diag,ite_eq_left rfl]; constructor <;> linarith [h.pos,h.cap,h.gap]
+  rw [ite_eq_right e]
   rcases h.edge u v with he|he
   · constructor <;> linarith [h.pos,h.gap,h.cap]
   · constructor <;> linarith [he.1,he.2,h.pos,h.gap]
 
 theorem weighted_ratio [Fintype L] [Fintype M] (h : GapGraph A g μ ρ)
     (hp : Dense p (cpm A g)) (hs : Separated p (cpm A g)) (q : V → M) :
-    μ*(g+ρ)*(score q (cpm A g)-score p (cpm A g)) ≤
-    2*g*ρ*(2*(Fintype.card V:ℝ)-supportSize p-2)*score p (cpm A g) := by
+    2*μ*(g+ρ)*(score q (cpm A g)-score p (cpm A g)) ≤
+    3*g*ρ*(2*(Fintype.card V:ℝ)-supportSize p-2)*score p (cpm A g) := by
   have hr := h.gap.le.trans h.cap
   have he := envelope hp hs q h.pos.le hr (fun u v => (h.range u v).1)
     (fun u v => (h.range u v).2)
   by_cases ht : 0 ≤ 2*(Fintype.card V:ℝ)-supportSize p-2
   · have h1 := mul_le_mul_of_nonneg_left
       (he.trans (mul_le_mul_of_nonneg_left (exposure_bound p) (mul_nonneg h.pos.le hr))) h.gap.le
-    have h2 := mul_le_mul_of_nonneg_left (hp.margin h)
+    have h2 := mul_le_mul_of_nonneg_left (weighted_mass h hp)
       (mul_nonneg (mul_nonneg h.pos.le hr) ht)
-    unfold supportSize at *
     linarith
   · have h0 : 0 ≤ exposure p :=
       sum_nonneg fun _ _ => sum_nonneg fun _ _ => mask_pos _ _ _
@@ -162,7 +164,7 @@ theorem weighted_ratio [Fintype L] [Fintype M] (h : GapGraph A g μ ρ)
 theorem uniform_ratio [Fintype L] [Fintype M] (hg : 0 < g) (hg1 : g < 1)
     (bin : ∀ u v, A u v = 0 ∨ A u v = 1) (sym : ∀ u v, A u v = A v u)
     (diag : ∀ u, A u u = 0) (hp : SubsetOptimal p (cpm A g)) (q : V → M) :
-    score q (cpm A g) ≤ (1+2*g*(2*(Fintype.card V:ℝ)-supportSize p-2))*score p (cpm A g) := by
+    score q (cpm A g) ≤ (1+3*g*(2*(Fintype.card V:ℝ)-supportSize p-2)/2)*score p (cpm A g) := by
   have hh := weighted_ratio (binary_gap g hg hg1 bin sym diag) hp.1 hp.separated q
   apply le_of_mul_le_mul_left _ (sub_pos.mpr hg1)
   linarith

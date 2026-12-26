@@ -1,0 +1,136 @@
+\section{Random starts with growing vertex connectivity}\label{pools}
+The difficulty of the singleton start persists without private leaves.
+We give two constructions. In both, a \emph{pool} is an independent
+set of additional vertices with neighbors only in one color class
+of the core.
+\begin{theorem}\label{connected}
+For every fixed $0<\gamma<1$ there are simple unweighted graphs with
+minimum degree and vertex connectivity both tending to infinity
+such that, with probability tending to one, the persistent output
+from singletons satisfies
+\[
+ \frac{H(P)}{H^*} =
+ \begin{cases}
+ O_\gamma(\sqrt{\log n/n}) &\text{if }\gamma\ge1/2,\\
+ O_\gamma((\log n)/\sqrt n) &\text{if }\gamma<1/2 .
+ \end{cases}
+\]
+The first assertion allows every tie rule. The second uses independent
+uniform choices among tied best targets. Both use a uniform initial
+permutation and strictly positive gains.
+\end{theorem}
+
+\subsection{A maximal matching for high resolutions}
+At $\gamma\ge1/2$ any maximal matching whose edges belong to no
+triangle gives a subset optimal partition into pairs and singletons.
+Indeed unmatched vertices are independent. Each outside vertex has
+offer at most $1-2\gamma\le0$ to a pair. Moving one endpoint to a
+singleton gains at most zero since its old contribution is $1-\gamma$.
+Whole pairs cannot gain by going to singletons by symmetry of the pair weight.
+
+Start with any properly $k$-colored core with $B$ centers in each
+color. Join every vertex of a pool of $L\ge B$ vertices to every center
+of its color. Require that the first $B$ visits within each class of
+$B+L$ vertices are pool visits. This has probability
+\[
+ \left[\frac{\binom LB}{\binom{B+L}B}\right]^k
+ \ge 1-\frac{k B^2}{B+L}
+\]
+by independence of the relative orders and a union bound on early
+centers. During these first $B$ visits each pool vertex chooses an unmatched
+center, at gain $1-\gamma$. With a matched center the gain is $1-2\gamma\le0$.
+All other centers of that color are still in the queue at these
+moves, so no vertex is requeued. Different colors can interleave freely. A matched center sees
+at most one link into any other existing pair and no singleton offers
+more than its current contribution. Later pool vertices cannot improve.
+All resulting matched edges lie in no triangle by proper coloring.
+The matching observation and Lemma~\ref{aggregate} prove persistence.
+
+For the first part of Theorem~\ref{connected}, take a complete
+$k$-partite core with $(1-\gamma)k\ge2$ and $k$ fixed. Its quality as
+one block is
+\begin{equation}\label{coreq}
+ H_0=\tfrac12\big((1-\gamma)kB(kB-1)-kB(B-1)\big)
+ \ge (1-\gamma)(kB)^2/4 .
+\end{equation}
+The output scores $(1-\gamma)kB$, giving ratio at most $4/(kB)$.
+Take $L=\lceil B^2\log B\rceil$. Deleting fewer than $B$ vertices
+leaves a connected core with a neighbor for every surviving pool
+vertex. Removing one color of centers isolates its pool. Thus both
+minimum degree and connectivity equal $B$. The claimed rate follows
+from $n=k(B+L)$.
+
+\subsection{Several attachments per center}
+For the rest of this section $\gamma<1/2$ and $r=\lceil1/\gamma\rceil-1\ge2$. The following
+observation allows us to use pools with overlapping neighborhoods.
+\begin{lemma}\label{incidence}
+Suppose noncenters are independent. Partition the vertices into
+stars of one center with $r$ adjacent noncenters each and singleton
+noncenters. If any two stars have at most two edges between them,
+the partition is subset optimal.
+\end{lemma}
+\begin{proof}
+All split costs are nonnegative as before. A set of noncenters has
+no offer from a singleton and has offer at most $1-\gamma s\le0$
+per vertex from another star. A fragment containing the center has
+at most one link to a singleton and satisfies the private-leaf bound.
+If the target is another star, a fragment of size $j\ge2$ gets at most
+$2-\gamma js\le0$. For $j=1$ the offer is at most $2-\gamma s\le1$,
+whereas the cost is $r(1-\gamma)\ge1$.
+\end{proof}
+
+For the second part of Theorem~\ref{connected}, retain the complete
+multipartite core of \eqref{coreq} and take $B$ prime and sufficiently
+large. Identify each color with $\mathbb F_B$. Set
+\[
+ d_0=\lfloor B^{1/8}\rfloor,\qquad
+ t=\lceil(\log B)^2\rceil,\qquad L=tB(B-1).
+\]
+In each color, for every $a\in\mathbb F_B$ and $b\in\mathbb F_B^\times$
+make $t$ distinct pool vertices with neighborhood
+$\{a+jb:0\le j<d_0\}$. All edges are simple. Each center occurs in
+$Ld_0/B$ neighborhoods, and each pair of distinct centers occurs in
+$td_0(d_0-1)$ neighborhoods. For the latter count, prescribing the two
+positions determines $a,b$ uniquely. The minimum degree and connectivity
+both equal $d_0$, by the same deletion argument as before.
+
+Represent the uniform order by independent uniform times in $[0,1]$.
+At its first visit each pool vertex uses an independent uniform ordering
+of its neighbors to settle ties. Call the first neighbor its preferred
+center. Use $r$ consecutive time intervals of length
+$p=4B\log B/L$ starting at zero. For large $B$ one has $rp<1$. With probability tending to one all
+three of the following statements hold.
+\begin{enumerate}
+\item No center appears in these intervals. Failure probability is at
+most $kBrp=O_\gamma(1/\log B)$.
+\item In each interval every center is preferred by at least one
+arriving pool vertex. For each incident pool vertex the probability of arriving
+in that interval and preferring this center is $p/d_0$. The choices
+are independent across vertices, so the miss probability is $(1-p/d_0)^{Ld_0/B}\le B^{-4}$. Take a union bound.
+\item Within a color no center pair has three common pool neighbors
+arriving in these intervals. Every specified triple of such vertices arrives by time
+$rp$ with probability $(rp)^3$. The union bound gives at most
+\[
+ k\binom B2\binom{td_0(d_0-1)}3(rp)^3
+ = O_\gamma(d_0^6(\log B)^3/B)=o(1).
+\]
+\end{enumerate}
+Define the load of a center as its number of attachments. During
+these intervals each arriving pool vertex chooses a least loaded
+neighbor if that load is below $r$, because a load of $\ell$
+gives offer $1-\gamma(\ell+1)$. Its other neighbors are still in
+the queue. After interval $j$ every load is at least $j$, by induction
+from zero. Indeed if a center still has load $j-1$ when preferred
+during interval $j$, it is a best positive choice and gets the arrival.
+Thus every center ends these intervals with exactly $r$ attachments.
+
+Two stars of one color can have links only through attached vertices
+adjacent to both centers, hence at most two. Different colors have
+only the core edge. Lemma~\ref{incidence} applies, including all
+remaining pool vertices as singletons. The rest of the queue and all
+higher levels therefore preserve this answer. Its quality is $kBh$
+against at least $H_0$. Since $n=k(B+L)=\Theta_\gamma(B^2(\log B)^2)$,
+this proves the second assertion of Theorem~\ref{connected}.
+The construction is deterministic. The same argument allows a fixed
+priority specific to each pool vertex, choosing $a$ first when tied,
+since exactly $L/B$ vertices then prefer each center.

@@ -1,4 +1,8 @@
-import LeidenQuality.Base
+module
+
+public import LeidenQuality.Base
+
+@[expose] public section
 
 /-! A clique of centres with private degree-one leaves. r denotes the
     number of attached leaves per centre, so s in the paper is r+1. -/
@@ -16,7 +20,7 @@ structure Threshold (g : ℝ) (r : ℕ) : Prop where
 
 def step (g : ℝ) (k : ℕ) := if 0 < 1-g*((k:ℝ)+1) then k+1 else k
 
-/-- Exact number attached after k visits by previously single leaves. -/
+/-- Number attached after k visits by leaves that start as singletons. -/
 def filled (g : ℝ) : ℕ → ℕ
   | 0 => 0
   | k+1 => step g (filled g k)
@@ -30,9 +34,9 @@ theorem saturation (h : Threshold g r) (k : ℕ) : filled g k = min k r := by
     · have h1 : (k:ℝ)+1 ≤ r := by exact_mod_cast hk
       have e : 0 < 1-g*((k:ℝ)+1) := by
         linarith [mul_le_mul_of_nonneg_left h1 h.hg.le,h.before]
-      rw [min_eq_left hk.le,min_eq_left hk,step,if_pos e]
+      rw [min_eq_left hk.le,min_eq_left hk,step,ite_eq_left e]
     · rw [min_eq_right (by omega : r ≤ k),min_eq_right (by omega : r ≤ k+1),
-        step, if_neg (by linarith [h.after])]
+        step, ite_eq_right (by linarith [h.after])]
 
 /-- A centre sees at most one link into any external star or single leaf.
     Even the best such target cannot yield a strictly positive move. -/

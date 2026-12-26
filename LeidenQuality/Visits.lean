@@ -1,4 +1,8 @@
-import LeidenQuality.Aggregate
+module
+
+public import LeidenQuality.Aggregate
+
+@[expose] public section
 
 /-! Local moving with arbitrary strict best responses. States are labelings,
     so the same physical community may have different names in different runs. -/
@@ -42,7 +46,7 @@ theorem delta (W : V → V → ℝ) (sym : ∀ u v, W u v = W v u)
   conv_lhs =>
     lhs
     rw [sum_comm]
-  simp only [sum_ite_eq,mem_univ,if_true,two_mul]
+  simp only [sum_ite_eq,mem_univ,ite_true,two_mul]
 
 /-- Staying, including ties with the current block, or strictly improving
     to any maximizer. A vacant label represents a fresh singleton. -/
@@ -83,19 +87,52 @@ lemma single (hp : Good R h p) {u : V} (hu : p u ≠ p (h (R u))) :
 omit [DecidableEq V] in
 lemma member {v : V} {j : L} : v ∈ block p j ↔ p v = j := by simp [block]
 
-lemma own_nonneg (f : Favoured W R h) (hp : Good R h p) (u : V) :
-    0 ≤ offer W p u (p u) := by
-  apply sum_nonneg
-  intro v hv
-  obtain ⟨hn,he⟩ := mem_erase.mp hv
-  exact (f.inside u v (hp u v (member.mp he).symm).1 (Ne.symm hn)).le
+/-- A nonhub prefers every fragment containing its own hub to an empty
+target, a different singleton in its row, or a fragment of another row.
+The interactions between ordinary vertices may have either sign. -/
+structure Leads (W : V → V → ℝ) (R : V → I) (h : I → V) : Prop where
+  home : ∀ i, R (h i) = i
+  inside : ∀ u v, u = h (R u) → R u = R v → u ≠ v → 0 < W u v
+  equal : ∀ i u v, R u = i → R v = i → u ≠ h i → v ≠ h i → W (h i) u = W (h i) v
+  outside : ∀ u i, R u ≠ i → ∀ S : Finset V, (∀ v ∈ S, R v = i) →
+    u = h (R u) → (∑ v ∈ S, W u v) ≤ 0
+  prefer : ∀ u, u ≠ h (R u) → ∀ T : Finset V, h (R u) ∈ T → u ∉ T →
+    (∀ v ∈ T, R v = R u) →
+    0 < ∑ v ∈ T, W u v ∧
+    (∀ v, R u = R v → u ≠ v → v ≠ h (R u) → W u v < ∑ x ∈ T, W u x) ∧
+    (∀ i, R u ≠ i → ∀ S : Finset V, (∀ v ∈ S, R v = i) →
+      (∑ v ∈ S, W u v) < ∑ x ∈ T, W u x)
 
-lemma own_bound (f : Favoured W R h) (hp : Good R h p) (u v : V)
+omit [Fintype V] [DecidableEq V] in
+lemma Favoured.leads (f : Favoured W R h) : Leads W R h := by
+  refine ⟨f.home, fun u v _ => f.inside u v, f.equal,
+    fun u i hi S hs => (f.outside u i hi S hs).1, ?_⟩
+  intro u hu T ht hn hr
+  have lo : W u (h (R u)) ≤ ∑ v ∈ T, W u v :=
+    single_le_sum (fun v hv => (f.inside u v (hr v hv).symm
+      (fun e => hn (e ▸ hv))).le) ht
+  exact ⟨(f.inside _ _ (f.home _).symm hu).trans_le lo,
+    fun v he ne nv => (f.first u v he ne hu nv).trans_le lo,
+    fun i hi S hs => ((f.outside u i hi S hs).2 hu).trans_le lo⟩
+
+lemma own_nonneg (f : Leads W R h) (hp : Good R h p) (u : V) :
+    0 ≤ offer W p u (p u) := by
+  by_cases hu : u = h (R u)
+  · refine sum_nonneg fun v hv => ?_
+    obtain ⟨hn,he⟩ := mem_erase.mp hv
+    exact (f.inside u v hu (hp u v (member.mp he).symm).1 (Ne.symm hn)).le
+  by_cases he : p u = p (h (R u))
+  · exact (f.prefer u hu _ (mem_erase.mpr ⟨Ne.symm hu, member.mpr he.symm⟩)
+      (notMem_erase _ _) (fun v hv => (hp v u (member.mp (mem_erase.mp hv).2)).1)).1.le
+  exact sum_nonneg fun v hv => ((mem_erase.mp hv).1
+    (single hp he v (member.mp (mem_erase.mp hv).2))).elim
+
+lemma own_bound (f : Leads W R h) (hp : Good R h p) (u v : V) (hu : u = h (R u))
     (hn : v ≠ u) (he : p v = p u) : W u v ≤ offer W p u (p u) := by
   apply single_le_sum _ (mem_erase.mpr ⟨hn,member.mpr he⟩)
   intro x hx
   obtain ⟨h1,h2⟩ := mem_erase.mp hx
-  exact (f.inside u x (hp u x (member.mp h2).symm).1 (Ne.symm h1)).le
+  exact (f.inside u x hu (hp u x (member.mp h2).symm).1 (Ne.symm h1)).le
 
 lemma singleton_offer {u v : V} (hp : Good R h p) (hv : p v ≠ p (h (R v)))
     (hne : v ≠ u) (W : V → V → ℝ) : offer W p u (p v) = W u v := by
@@ -105,16 +142,12 @@ lemma singleton_offer {u v : V} (hp : Good R h p) (hv : p v ≠ p (h (R v)))
   simp [offer,he,Ne.symm hne]
 
 /-- A nonhub has a unique best label, whether or not it has already joined. -/
-theorem best (f : Favoured W R h) (hp : Good R h p) (u : V) (hu : u ≠ h (R u))
+theorem best (f : Leads W R h) (hp : Good R h p) (u : V) (hu : u ≠ h (R u))
     (j : L) (hj : j ≠ p (h (R u))) :
     offer W p u j < offer W p u (p (h (R u))) := by
-  have h1 := f.inside u (h (R u)) (f.home _).symm hu
-  have lo : W u (h (R u)) ≤ offer W p u (p (h (R u))) := by
-    apply single_le_sum _ (mem_erase.mpr ⟨Ne.symm hu, mem_own p _⟩)
-    intro x hx
-    obtain ⟨hn,hm⟩ := mem_erase.mp hx
-    exact (f.inside u x ((hp x _ (member.mp hm)).1.trans (f.home _)).symm (Ne.symm hn)).le
-  apply lt_of_lt_of_le _ lo
+  obtain ⟨pos, same, other⟩ := f.prefer u hu ((block p (p (h (R u)))).erase u)
+    (mem_erase.mpr ⟨Ne.symm hu, mem_own p _⟩) (notMem_erase _ _)
+    (fun x hx => (hp x _ (member.mp (mem_erase.mp hx).2)).1.trans (f.home _))
   by_cases hz : ((block p j).erase u).Nonempty
   · obtain ⟨v,hv⟩ := hz
     obtain ⟨hn,hm⟩ := mem_erase.mp hv
@@ -123,13 +156,13 @@ theorem best (f : Favoured W R h) (hp : Good R h p) (u : V) (hu : u ≠ h (R u))
     · subst j
       have hv' : p v ≠ p (h (R v)) := by rw [← hr]; exact hj
       rw [singleton_offer hp hv' hn]
-      exact f.first _ _ hr (Ne.symm hn) hu (fun h' => hj (congrArg p h'))
-    exact (f.outside u (R v) hr _ (fun x hx =>
-      (hp x v ((member.mp (mem_erase.mp hx).2).trans he.symm)).1)).2 hu
-  · simpa [offer,not_nonempty_iff_eq_empty.mp hz] using h1
+      exact same _ hr (Ne.symm hn) (fun h' => hj (congrArg p h'))
+    exact other (R v) hr _ (fun x hx =>
+      (hp x v ((member.mp (mem_erase.mp hx).2).trans he.symm)).1)
+  · simpa [offer,not_nonempty_iff_eq_empty.mp hz] using pos
 
 /-- If the hub moves, both it and its chosen neighbour were singletons. -/
-lemma hub_move (f : Favoured W R h) (hp : Good R h p) (u : V) (hu : u = h (R u))
+lemma hub_move (f : Leads W R h) (hp : Good R h p) (u : V) (hu : u = h (R u))
     (j : L) (imp : offer W p u (p u) < offer W p u j) :
     (∀ v, p v = p u → v = u) ∧ ∃ v, p v = j ∧ R v = R u := by
   have hj : j ≠ p u := by rintro rfl; exact lt_irrefl _ imp
@@ -141,8 +174,8 @@ lemma hub_move (f : Favoured W R h) (hp : Good R h p) (u : V) (hu : u = h (R u))
   have he := member.mp (mem_erase.mp hv).2
   have hr : R u = R v := by
     by_contra ht
-    exact (not_lt_of_ge ((f.outside u (R v) ht _ (fun x hx =>
-      (hp x v ((member.mp (mem_erase.mp hx).2).trans he.symm)).1)).1 hu)) hpos
+    exact (not_lt_of_ge (f.outside u (R v) ht _ (fun x hx =>
+      (hp x v ((member.mp (mem_erase.mp hx).2).trans he.symm)).1) hu)) hpos
   subst j
   have hv' : p v ≠ p (h (R v)) := by rw [← hr,← hu]; exact hj
   have hn := (mem_erase.mp hv).1
@@ -153,7 +186,7 @@ lemma hub_move (f : Favoured W R h) (hp : Good R h p) (u : V) (hu : u = h (R u))
   have e := f.equal (R u) x v (hp x u hx).1 hr.symm (hu ▸ h)
     (by rw [← hu]; exact hn)
   rw [← hu] at e
-  exact (not_lt_of_ge ((own_bound f hp u x h hx).trans' e.symm.le)) imp
+  exact (not_lt_of_ge ((own_bound f hp u x hu h hx).trans' e.symm.le)) imp
 
 omit [Fintype V] [DecidableEq L] in
 lemma extend (hp : Good R h p) (u : V) (j : L)
@@ -199,7 +232,7 @@ lemma extend (hp : Good R h p) (u : V) (j : L)
     · subst y; exact (hx (hs x hxy)).elim
     simp [hx,hy,hxy]
 
-theorem step (f : Favoured W R h) (hp : Good R h p) {u : V} (v : Visit W p u q) :
+theorem step (f : Leads W R h) (hp : Good R h p) {u : V} (v : Visit W p u q) :
     Good R h q ∧ (∀ x y, p x = p y → q x = q y) ∧ q u = q (h (R u)) := by
   rcases v with ⟨rfl,_,hb⟩|⟨j,rfl,hj,_,hb⟩
   · refine ⟨hp,fun _ _ e => e,?_⟩
@@ -220,7 +253,7 @@ theorem step (f : Favoured W R h) (hp : Good R h p) {u : V} (v : Visit W p u q) 
       (fun y hy => (hp y _ hy).1.trans (f.home _)) (.inr rfl)
     exact ⟨a.1,a.2,by simp [Ne.symm hu]⟩
 
-theorem trace (f : Favoured W R h) {us : List V} (run : Run W p us z)
+theorem trace (f : Leads W R h) {us : List V} (run : Run W p us z)
     (hp : Good R h p) :
     Good R h z ∧ (∀ x y, p x = p y → z x = z y) ∧
       ∀ u ∈ us, z u = z (h (R u)) := by
@@ -235,7 +268,7 @@ theorem trace (f : Favoured W R h) {us : List V} (run : Run W p us z)
     · exact hm' _ _ he
     exact ha x ht
 
-theorem forced (f : Favoured W R h) {us : List V} (run : Run W p us z)
+theorem forced (f : Leads W R h) {us : List V} (run : Run W p us z)
     (init : Function.Injective p) (cover : ∀ u, u ∈ us) :
     ∀ x y, z x = z y ↔ R x = R y := by
   have hp : Good R h p := by
@@ -246,7 +279,7 @@ theorem forced (f : Favoured W R h) {us : List V} (run : Run W p us z)
   refine fun x y => ⟨fun e => (hz x y e).1,fun e => ?_⟩
   rw [ha x (cover x),ha y (cover y),e]
 
-theorem run_exists [Fintype L] (f : Favoured W R h) (us : List V)
+theorem run_exists [Fintype L] (f : Leads W R h) (us : List V)
     (hp : Good R h p) : ∃ z, Run W p us z := by
   induction us generalizing p with
   | nil => exact ⟨_,.nil p⟩

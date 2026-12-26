@@ -1,4 +1,8 @@
-import LeidenQuality.Cuts
+module
+
+public import LeidenQuality.Cuts
+
+@[expose] public section
 /-! Certificates for a matching and singleton vertices on an arbitrary graph. -/
 noncomputable section
 open Finset
@@ -103,7 +107,7 @@ theorem uncovered_matching {A : V → V → ℝ} {g : ℝ} (hg : 1/2 ≤ g) (hg1
         rintro rfl; exact hz (in_label (by rw [e]; simp))
       have hy : z ≠ y := by
         rintro rfl; exact hz (in_label (by rw [e]; simp))
-      simp only [cpm,if_neg hx,if_neg hy]
+      simp only [cpm,ite_eq_right hx,ite_eq_right hy]
       linarith [hh z hz]
     · intro i j x y hij hx hy
       rw [cpm,free i j x y hij hx hy]
@@ -112,11 +116,11 @@ theorem uncovered_matching {A : V → V → ℝ} {g : ℝ} (hg : 1/2 ≤ g) (hg1
   · intro u v
     by_cases e : u = v
     · rw [e]
-    · simp only [cpm,if_neg e,if_neg (Ne.symm e),sym u v]
+    · simp only [cpm,ite_eq_right e,ite_eq_right (Ne.symm e),sym u v]
   · intro u v
     by_cases e : u = v
     · subst v; simp [cpm,diag,hg1.le]
-    · rw [cpm,if_neg e]
+    · rw [cpm,ite_eq_right e]
       rcases bin u v with he|he <;> linarith
 
 end Leiden

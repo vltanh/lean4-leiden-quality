@@ -1,4 +1,8 @@
-import LeidenQuality.Margin
+module
+
+public import LeidenQuality.Margin
+
+@[expose] public section
 
 /-! Cut definitions on arbitrary finite labelled graphs. We work with
 ordered sums, allowing asymmetric W in the block identities. -/
@@ -97,7 +101,7 @@ theorem Dense.margin [Fintype L] (hp : Dense p (cpm A g)) (h : GapGraph A g Î¼ Ï
     unfold cut at hh
     rw [sum_pair hn,sum_pair hn,sum_pair hn,sum_pair hn,own,he,own] at hh
     have h1 := ((h.edge u v).resolve_left hv.ne').1
-    simp only [cpm,h.diag,if_true,if_neg hn, if_neg (Ne.symm hn),h.sym v u] at hh
+    simp only [cpm,h.diag,ite_true,ite_eq_right hn, ite_eq_right (Ne.symm hn),h.sym v u] at hh
     linarith
 
 end Leiden

@@ -1,5 +1,9 @@
-import LeidenQuality.Orders
-import LeidenQuality.Matching
+module
+
+public import LeidenQuality.Orders
+public import LeidenQuality.Matching
+
+@[expose] public section
 
 /-! A private independent pool per colour class.
 The event keeps every distinguished vertex out of the first d
@@ -56,9 +60,9 @@ theorem pool_bound (C : Fin d → Fin k → Fin (d+L)) (hm : 0 < (d:ℝ)+L) :
     have h0 : ∀ j, 0 ≤ 1-(favorable d π (C j):ℝ) := by
       intro j; unfold favorable; split_ifs <;> norm_num
     by_cases e : ∀ j, favorable d π (C j) = 1
-    · simp only [poolEvent,if_pos e,Nat.cast_one,sub_self]
+    · simp only [poolEvent,ite_eq_left e,Nat.cast_one,sub_self]
       exact sum_nonneg (fun j _ => h0 j)
-    · rw [poolEvent,if_neg e]
+    · rw [poolEvent,ite_eq_right e]
       obtain ⟨j,hj⟩ := not_forall.mp e
       have hz : favorable d π (C j) = 0 := by
         unfold favorable at *; split_ifs at * <;> simp_all

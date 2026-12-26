@@ -1,4 +1,8 @@
-import LeidenQuality.Deterministic
+module
+
+public import LeidenQuality.Deterministic
+
+@[expose] public section
 
 /-! End-to-end normalization, from adjacency matrices to the usual
 volume formula. No regularity, integrality or fixed label count needed. -/

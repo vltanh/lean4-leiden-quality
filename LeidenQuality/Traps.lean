@@ -1,4 +1,8 @@
-import LeidenQuality.Realization
+module
+
+public import LeidenQuality.Realization
+
+@[expose] public section
 noncomputable section
 open Finset
 namespace Leiden.Grid
@@ -20,13 +24,13 @@ lemma inserted (S : Selection b a t) (z : ℝ) :
       fun i => if i = k then rest t (count S true k) else fun _ => 0 := by
     intro k; funext i j
     by_cases h : i = k
-    · subst i; rw [if_pos rfl]
+    · subst i; rw [ite_eq_left rfl]
       have he : ∀ v, (if insertRows S k j v = some k then (1:ℝ) else 0) =
           1 - if S k j v = true then 1 else 0 := by
         intro v; cases hv : S k j v <;> simp [insertRows,hv]
       simp only [count,he,sum_sub_distrib,sum_const,card_univ,
         Fintype.card_fin,nsmul_eq_mul,mul_one,rest]
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       refine sum_eq_zero fun v _ => ?_
       cases hv : S i j v <;> simp [insertRows,hv,h]
   rw [rows_eq,objective,Fintype.sum_option,en]
@@ -45,8 +49,7 @@ theorem prism_gap (hb : (b:ℝ) = 2*a-1) :
     ((t:ℝ)+1)*objective (a-1:ℝ) (rows b a t) := by
   rw [cols_eq,rows_eq,prism_exact_ratio _ hb]
 
-/-- Every subset move from one row is an insertion. At most two
-    rows are nonempty and, of these, at most one is partial. -/
+/-- Every row except possibly `i` is taken in full or left untouched. -/
 def sparseMove (S : Selection b a 1) (i : Fin b) :=
     ∀ j, j ≠ i → (∀ x v, S j x v = false) ∨ (∀ x v, S j x v = true)
 

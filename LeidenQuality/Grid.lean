@@ -1,4 +1,8 @@
-import LeidenQuality.Base
+module
+
+public import LeidenQuality.Base
+
+@[expose] public section
 /-! Grid graphs in cell counts. The penalty z is the resolution times the
     number of columns. The unit of score is 2a times ordinary CPM. -/
 noncomputable section
@@ -80,7 +84,7 @@ lemma off_sum (f : Fin b → ℝ) :
     · rw [h]; ring
     · ring
   simp only [e,sum_sub_distrib,sum_add_distrib,sum_const,card_univ,
-    Fintype.card_fin,nsmul_eq_mul,sum_ite_eq,mem_univ,if_true,← mul_sum]
+    Fintype.card_fin,nsmul_eq_mul,sum_ite_eq,mem_univ,ite_true,← mul_sum]
   ring
 
 theorem cross_bound (X : Table b a) {z : ℝ} (hx : ∀ i j, 0 ≤ X i j)

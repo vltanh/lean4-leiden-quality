@@ -1,0 +1,90 @@
+\section{The sharp modularity constant}\label{mod}
+We use the degree penalty of~\cite{ng,rb}.
+Even on regular graphs, where the move comparisons reduce to CPM,
+the additive normalization matters for the approximation ratio.
+For resolution $\rho>0$ let
+\[
+ Q_\rho(P)=\sum_{C\in P}
+ \left(\frac{e(C)}m-\rho\left(\frac{\operatorname{vol}C}{2m}\right)^2\right),
+ \qquad Q_\rho^*=\max_P Q_\rho(P).
+\]
+Here $\operatorname{vol}C$ is the sum of the degrees in $C$.
+Subset optimality here refers to the changes in $Q_\rho$.
+On an $n$-vertex $d$-regular graph the move gains have the same sign as
+those of CPM with penalty $p=\rho d/n$, because
+$Q_\rho=H_p/m-\rho/n$.
+
+\begin{theorem}\label{modthm}
+For $0<\rho\le1$, the infimum of $Q_\rho(P)/Q_\rho^*$ over graphs
+with positive optimum and subset optimal partitions is $1-\rho$.
+The infimum is unchanged if graphs must be connected, simple and regular.
+For $0<\rho<1$ the upper examples can be chosen with every
+partition-changing subset move strictly losing.
+\end{theorem}
+\begin{proof}
+Write $x_C=\operatorname{vol}C/(2m)$. The nonpositive adhesion
+condition of~\cite[Eq.~(18) and property 3]{rb} for a pair of blocks follows
+here from separation alone. In our normalization this says
+$E(C,D)/m\le2\rho x_Cx_D$ for distinct blocks. Summing over unordered
+pairs bounds the fraction of cut edges by
+$\rho(1-\sum_C x_C^2)$. Subtracting this from one and then
+subtracting $\rho\sum_C x_C^2$ gives $Q_\rho(P)\ge1-\rho$.
+Use $Q_\rho^*\le1$.
+
+First take $0<\rho<1$. Use $k$ rows, $k$ columns, with a clique of $t$
+vertices in each cell, where
+\[
+ d=\left\lceil k(k-1)/\rho\right\rceil+1,\qquad
+ t=d+1-k(k-1).
+\]
+Between any two cells in a row use a perfect matching. Between any
+two cells in a column use a $(k-1)$-regular bipartite graph, for example
+the first $k-1$ cyclic shifts. There are no other edges. For all large
+$k$ we have $t\ge k$. This is a connected regular graph of degree
+$(t-1)+(k-1)+(k-1)^2=d$. For the effective penalty
+$p=\rho d/(k^2t)$,
+\begin{equation}\label{window}
+ k-1<pkt,\qquad pt<1
+\end{equation}
+since $k(k-1)<\rho d\le k(k-1)+2\rho<k^2$.
+
+Every vertex has $k-1$ links to each other row, so the first inequality
+makes the contribution to any target row strictly negative.
+To check cuts of one row let $s_i$ be the numbers selected in its
+cells and put $D=\sum_i s_i(t-s_i)$. The cliques contribute $(1-p)D$
+to the signed cut. A matching between cells with counts $s,u$ has at
+least $|s-u|$ cut edges. Its penalty in excess of these edges is at most
+\[
+ \frac{s(t-u)+u(t-s)}t-|s-u|\le
+ \frac{s(t-s)+u(t-u)}t ,
+\]
+where the slack in the second inequality is
+$|s-u|(t-|s-u|)/t$. Summing leaves at least
+$(1-p-(k-1)/t)D$, strictly positive for $D>0$ since $p<1/t$
+and $t\ge k$.
+If $D=0$, a proper nonempty cut separates whole cells and each crossing
+matching contributes $t-pt^2>0$. This proves strict subset optimality.
+
+The row and column scores are
+\[
+ R=1-\frac{(k-1)^2}{d}-\frac{\rho}k,\qquad
+ C=1-\frac{k-1}{d}-\frac{\rho}k .
+\]
+In particular $1-\rho\le R\le1-\rho+2/d$ and $C\ge1-2\rho/k$.
+Since $C\le Q_\rho^*\le1$, we obtain $R/Q_\rho^*\to1-\rho$.
+
+For $\rho=1$ use the ordinary grid, generalizing the matched
+cliques of~\cite[Theorem 5.1]{brandes}. Its degree is $a+b-2$ and
+$pa=(a+b-2)/b\ge1$. The rows are subset optimal with
+\[
+ Q_1(P)=\frac{a-1}{a+b-2}-\frac1b,\qquad
+ Q_1(Q)=\frac{b-1}{a+b-2}-\frac1a .
+\]
+At $a=2$, $b>2$ the former is zero and the latter is positive.
+Taking $a\to\infty$, $a/b\to0$ gives strictly stable rows tending to
+zero against columns tending to one.
+\end{proof}
+The insertion-stable family in Corollary~\ref{prism} is regular of
+degree $3(a-1)t$. At $\rho=(2a-1)/3$ its effective penalty is
+$1-1/a$, so its row modularity is zero and its optimal column
+modularity is $1/(3a)$. This includes resolution one at $a=2$.

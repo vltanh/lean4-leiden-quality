@@ -1,0 +1,80 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xcolor,tikz}
+\usepackage[letterpaper,textwidth=6.05in,textheight=9in,headheight=14pt,headsep=18pt]{geometry}
+\definecolor{ink}{RGB}{19,75,94}
+\definecolor{warm}{RGB}{162,66,26}
+\usepackage[colorlinks,allcolors=ink,bookmarksnumbered=true,
+ pdftitle={Approximation guarantees for Leiden community detection},
+ pdfauthor={The-Anh Vu-Le},
+ pdfsubject={Modularity, subset optimality and the Constant Potts Model}]{hyperref}
+\numberwithin{equation}{section}
+\allowdisplaybreaks[1]
+\newtheorem{main}{Theorem}
+\renewcommand{\themain}{\Alph{main}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\dis}{\operatorname{Dis}}
+\newcommand{\disc}{\operatorname{disc}^{+}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\arx}[1]{\mbox{\href{https://arxiv.org/abs/#1}{arXiv:#1}}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\textup{doi:}#1}}
+\setlength{\emergencystretch}{1.8em}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\setcounter{topnumber}{2}
+\renewcommand{\topfraction}{.87}
+\renewcommand{\bottomfraction}{.72}
+\raggedbottom
+\title[Approximation guarantees for Leiden]{Approximation guarantees for Leiden\\ community detection}
+\author{The-Anh Vu-Le}
+\subjclass[2020]{Primary 05C85, 68W25. Secondary 05C35, 68W20}
+\keywords{Community detection, Leiden algorithm, Constant Potts Model, modularity,
+local search, graph discrepancy}
+\date{December 25, 2026}
+\begin{document}
+\begin{abstract}
+We construct connected simple graphs on which every completed run of
+Leiden from singletons returns the same partition. Its standard
+modularity tends to zero while the optimum tends to one and the
+vertex connectivity tends to infinity. We determine the exact interval of resolutions for
+subset optimality on the examples and compute their optimum in the
+tall regime. At resolution $0<\rho\le1$ the sharp worst ratio is
+$1-\rho$ and the sharp additive loss is $\rho$, even for the best run.
+
+For the Constant Potts Model on $n$ vertices at resolution $0<\gamma<1$,
+the least fraction of optimum among subset optimal partitions lies
+between $1/(1+3\gamma n)$ and $4/(1+\gamma n)$. A sharp weighted
+bound on the contribution of each block gives the lower estimate.
+With a uniform initial visit order, Leiden can return a vanishing
+fraction of optimum with probability tending to one. If an arbitrary set of vertices may
+form a new block, the worst fraction has order $1/n$ exactly at
+$\gamma=1-1/r$ for integers $r\ge2$. Lean~4 proofs cover the
+deterministic modularity gap, the stability thresholds and the
+finite quality inequalities.
+\end{abstract}
+\maketitle
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+
+\input{sections/introduction}
+\input{sections/bounds}
+\input{sections/singletons}
+\input{sections/connectivity}
+\input{sections/grids}
+\input{sections/insertions}
+\input{sections/modularity}
+\input{sections/deterministic}
+\input{sections/questions}
+\appendix
+\input{sections/verification}
+\input{sections/references}
+\end{document}

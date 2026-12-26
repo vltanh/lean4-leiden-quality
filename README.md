@@ -1,97 +1,87 @@
-# Approximation guarantees for Leiden community detection
+# Approximation guarantees for Leiden community detection, in Lean 4
 
-[Read the paper (PDF)](leiden_quality.pdf) · [Self-contained AMS-LaTeX source](leiden_quality.tex) · [Lean entry point](LeidenQuality.lean) · [Axiom audit](checks/lean-audit.txt) · [Independent checks](checks/deterministic-results.txt) · [Literature review](literature.md)
+[![Lean Action CI](https://github.com/vltanh/lean4-leiden-quality/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/vltanh/lean4-leiden-quality/actions/workflows/lean.yml?query=branch%3Amain)
 
-**At standard modularity, even the best of arbitrarily many singleton starts can score almost zero when the optimum is almost one.** Section 8 uses connected simple unweighted graphs. Every visit order, tie choice and later refinement gives the same partition under the strict best-move rule of [Algorithm A.2](https://arxiv.org/pdf/1810.08473). For example, with 100 ordinary columns and 10,000 rows, every run gives 0.0099 and the optimum exceeds 0.98.
+**Every run can return modularity $0.0099$ on a graph whose optimum exceeds $0.98$.** Make the rows and columns of a rectangular grid cliques, then give each row a private vertex joined to the whole row. Use $100$ columns, $10{,}000$ rows and standard modularity. Starting from singletons, Leiden returns the rows for every visit order, tie choice and refinement. Even choosing the best of arbitrarily many completed runs gives the same score.
 
-## Deterministic modularity results
+[Manuscript (PDF)](docs/paper/main.pdf) · [AMS-LaTeX source](docs/paper/main.tex) · [Results by theorem](docs/results.md) · [Prior work](docs/prior-work.md) · [Verification](docs/verification.md)
 
-Make each of $a$ columns and $b$ rows a clique. Add a vertex to each row adjacent only to its $a$ other vertices. These lower-degree neighbors force the first choices. For $d=a+b-1$ and $M=ab(a+b)$ the entire interval $b/d<\rho<M/d^2$ forces the rows after one covering sequence. Every nontrivial subset transfer then strictly loses. Vertex connectivity is $a$ and diameter is three.
+![A grid with clique rows and columns and one square hub per row. After a covering sequence the communities are the rows with their hubs.](docs/figures/hub-grid.svg)
 
-$$
-Q_\rho(R)=\frac{a+1}{a+b}-\frac{\rho}{b},\qquad Q_\rho^*\ge\frac{b-1}{a+b}-\frac{\rho}{a}.
-$$
+*In the small example each ordinary vertex has degree $5$ and its hub has degree $3$. At resolution one the first offer from the hub is $1-15/54$, greater than the $1-25/54$ from another adjacent singleton. Tall grids make the quality gap large.*
 
-- For every fixed $\rho\ge1$, taking $b=a^2$ gives a positive ratio tending to zero and additive loss tending to one, with growing connectivity. [Resolution.deterministic](LeidenQuality/Resolution.lean) quantifies over arbitrary tolerances, sizes and covering schedules, and constructs a maximizing partition.
-- At $\rho=1$, fixed $a$ gives ratio $O_a(1/n)$. For $b\ge8a$ the optimal partition keeps each ordinary column intact and distributes the hubs as evenly as possible. Proposition 8.4 gives the exact value.
-- For $0<\rho\le1$ the sharp infimum of the ratio is $1-\rho$ and the supremum of the additive loss is $\rho$, even if the best completed run is chosen. Below one the proof uses cliques joined by partial matchings. The first phase, stopping criterion and finite estimates are in Lean. The full argument excluding cross-row moves at later levels is in the paper.
+## Definitions
 
-## Constant Potts Model and stable partitions
-
-For the Constant Potts Model (CPM), write $H(P)$ for internal edge weight minus $\gamma$ times the number of internal unordered pairs. Write $H^*$ for the maximum over partitions. A partition is subset optimal if moving any subset of one community into another community or into a fresh block cannot improve its score.
-
-For a simple unweighted graph with an edge, let $R(n,\gamma)$ be the worst fraction $H(P)/H^*$ among subset optimal partitions on $n$ vertices. For every $0<\gamma<1$ and $n\ge2$, Theorem A proves
+For a graph with $m>0$ edges, write $e(C)$ for the number of internal edges and $\operatorname{vol}(C)$ for the sum of degrees in $C$. Resolution modularity and the Constant Potts Model (CPM) use
 
 $$
-\frac{1}{1+4\gamma n} \le R(n,\gamma) \le \min\left\{1,\frac{9}{1+\gamma n}\right\}.
+Q_\rho(P)=\sum_{C\in P}\left(\frac{e(C)}m-\rho\left(\frac{\operatorname{vol}(C)}{2m}\right)^2\right),
+\qquad
+H(P)=\sum_{C\in P}\left(e(C)-\gamma\binom{|C|}{2}\right).
 $$
 
-This holds even for connected graphs. The lower bound needs only nonimproving splits and whole-block merges. Thus a uniform constant guarantee holds along a sequence of resolutions exactly when $\gamma n$ remains bounded. If $\gamma n$ tends to zero, the worst ratio tends to one.
+A **subset optimal** partition admits no improving transfer of a subset of one block to another block or to a new block. **Uniform density** tests splits and **separation** tests whole-block merges. An **insertion** can draw vertices from any blocks to make a new one. A **covering sequence** visits every vertex at least once, allowing repetitions.
 
-| Question | Answer | Paper |
+An asterisk denotes the maximum over all partitions of the same graph. Ratios use positive optima. Statements about runs use exact arithmetic and the strictly improving best moves of [Algorithm A.2](https://arxiv.org/pdf/1810.08473).
+
+## Results
+
+| Paper | Guarantee | Scope |
 | --- | --- | --- |
-| How do degree bounds help? | Over all sizes the worst ratio is of order $1/\Delta$ under a maximum degree cap $\Delta$, and $\gamma/D$ under a degeneracy cap $D\ge3$. | Theorems 2.1 and 2.4 |
-| What changes with weights? | Positive weights separated above the resolution give an explicit guarantee. Four vertices suffice for arbitrarily poor ratios with weights in $[0,1]$. | Theorem 2.1 and Example 2.2 |
-| Can Leiden actually reach a bad partition? | From singletons, a uniform initial permutation can yield vanishing quality relative to optimum with probability tending to one at any fixed resolution, even with growing vertex connectivity. | Theorems 3.2 and 4.1 |
-| Can every initial order fail? | One fixed singleton priority rule on a labeled unweighted graph gives order $1/n$ for every order at fixed resolution. | Section 3.3 |
-| What if any set may form a new community? | An inverse-linear worst ratio persists precisely at $\gamma=1-1/r$ for integers $r\ge2$. Other resolutions still admit vanishing ratios. | Sections 5 and 6 |
-| What about resolution modularity? | For $0<\rho\le1$ the sharp infimum of the ratio is $1-\rho$, even on connected regular graphs. | Theorem 7.1 |
+| [Theorem A](docs/paper/sections/bounds.tex) | For $0<\gamma<1$ the least subset optimal CPM ratio on unweighted graphs with $n$ vertices and an edge lies between $1/(1+3\gamma n)$ and $\min\{1,4/(1+\gamma n)\}$. | The lower bound needs only splits and merges. The upper examples are connected. The numerator $4$ is optimal uniformly over size and resolution. |
+| [Theorem B](docs/paper/sections/singletons.tex) | At fixed $\gamma$, a uniform initial order can give ratio $O_\gamma(\sqrt{\log n/n})$ with probability tending to one, for every tie rule. | [Growing vertex connectivity](docs/paper/sections/connectivity.tex) is possible, with independent uniform ties and a different rate below $1/2$. |
+| [Theorem C](docs/paper/sections/insertions.tex) | Under all insertions the worst CPM ratio has order $1/n$ exactly at $\gamma=1-1/r$ for integers $r\ge2$. For $0<\rho\le1$ the infimum of the subset optimal modularity ratio is $1-\rho$. | Strict insertion examples have connectivity proportional to $n$. The [modularity infimum](docs/paper/sections/modularity.tex) holds even on connected regular graphs. |
+| [Theorem D](docs/paper/sections/deterministic.tex) | For $0<\rho\le1$ the sharp ratio infimum is $1-\rho$ and the additive loss supremum is $\rho$, even for the best completed run. For each $\rho\ge1$ every run can have positive score tending to zero while the optimum tends to one. | Singleton starts on connected simple graphs of growing vertex connectivity. |
 
-The random-start statements use Algorithm A.2 of [Traag, Waltman and van Eck](https://arxiv.org/abs/1810.08473) with strictly improving best moves. The private-leaf example works for all tie rules. For instance, with resolution 1/2, a clique of 201 centers and 20,099 private leaves per center yields exactly 1% of optimum with probability at least 99%. For growing connectivity the proof works for every tie rule at or above 1/2, and for independent uniform tie-breaking below 1/2. The worst stable ratio is a different quantity from the typical ratio for a random start. The paper makes no timing or quality claim for any specific software package.
+### Lean statements
 
-## Reading the paper
+The [Challenge](Palomar/Challenge.lean) defines the objects independently of the proof library. The [Solution](Palomar/Solution.lean) proves the following comparisons in namespace `Quality`.
 
-Theorem A gives the worst stable quality as a function of size, resolution and sparsity. Theorem B concerns actual runs from singletons. Theorem C covers stronger insertion moves and stable resolution modularity. Theorem D covers deterministic runs. Table 1 records the exponent gaps for arbitrary insertions. Section 9 lists the open questions.
+| Declarations | What they establish |
+| --- | --- |
+| `volume_formula`, `floor_bounds` | The matrix formula with diagonal terms and the ratio and additive bounds from separation. |
+| `simple`, `robust`, `deterministic` | The hub graph, paths after deletions, an actual maximizing labeling and simultaneous quality gaps for every covering run at $\rho\ge1$. |
+| `stability_iff`, `covering`, `inheritance` | Exact weak and strict stability thresholds, forced rows below the upper endpoint and stationary runs on every refinement quotient. |
+| `weighted_mass`, `weighted_equality`, `weighted_ratio` | Sharp block contributions under an edge margin, the equality characterization and a comparison with any competing partition. |
+| `binary_sharp`, `binary_ratio`, `binary_degree`, `binary_sparse` | An extremal path and bounds using nonsingleton support, maximum degree and maximum induced average degree. |
+| `star_grids`, `weighted_square` | Stable star rows compared with clique columns and arbitrarily small ratios on a weighted square. |
+| `order_count`, `meet_bound` | The favorable permutation count and the signed intersection inequality for insertions. |
+| `rook_grids`, `prism` | Optimal columns, small stable ratios and the exact factor $t+1$ for unrestricted insertions at the exceptional resolutions. |
 
-## Reproduce
+The [results guide](docs/results.md) separates the formal statements from their use in the manuscript. The full randomized algorithm, asymptotic probability estimates, external discrepancy theorems, strict insertion constructions and the complete sharpness argument below resolution one are outside the Lean proofs.
 
-The project pins Lean 4.26.0 and Mathlib at the matching commit. With elan installed, run
+## Proof outline
+
+**Forced rows.** Let $a,b\ge2$ be the numbers of ordinary columns and rows. Set $d=a+b-1$, $U=a(a+b)$ and $M=bU$. A whole-row merge and the split of one ordinary vertex give the exact closed interval of subset optimality
+
+$$
+\frac{b}{a+b}\le\rho\le\frac{aM}{d(U-d)}.
+$$
+
+Strict stability holds in the interior. Below the upper endpoint, the hub attracts every ordinary vertex even when ordinary pairs have negative signed weight. Every transfer of aggregate vertices lifts to a transfer of their union, so subset optimality persists. For $b=a^2$ the row score $(a+1)/(a+b)-\rho/b$ tends to zero while the columns give at least $(b-1)/(a+b)-\rho/a$. [Thresholds](LeidenQuality/Threshold.lean) · [Arbitrary visits](LeidenQuality/Visits.lean) · [Maximizing labelings](LeidenQuality/Resolution.lean)
+
+**CPM bounds.** If every positive weight is at least $\gamma+\mu$ for $\mu>0$, a uniformly dense nonsingleton block $C$ earns at least $\mu |C|/3$. Equality requires $\mu=\gamma$ and a path on three vertices with both edge weights $2\gamma$. Separation rules out edges between singleton blocks and limits the total gain on pairs in distinct blocks. Comparing the total possible gain with the block bound gives the size guarantee. [Block estimate](LeidenQuality/Weighted.lean) · [Equality](LeidenQuality/Equality.lean) · [Gain bound](LeidenQuality/Envelope.lean)
+
+**Random initial orders.** Give each of $201$ clique vertices $20{,}099$ private leaves and take $\gamma=1/2$. With probability at least $99\%$, every center sees a leaf before its first visit. The resulting pairs keep exactly $1\%$ of optimum. The [permutation argument](LeidenQuality/Orders.lean) counts the event by relative ranks within each family.
+
+## Prior work
+
+[Traag, Waltman and van Eck](https://arxiv.org/pdf/1810.08473) give the move rule, the separation and stability guarantees, an additive CPM bound and a weighted example where greedy orders miss the optimum. [Brandes et al.](https://doi.org/10.1109/TKDE.2007.190689) analyze global greedy merges on matched cliques. [Cohen-Addad et al.](https://arxiv.org/pdf/2404.05433) give the insertion comparison behind the meet inequality. The [literature review](docs/prior-work.md) traces the hypotheses, related Lean projects and discrepancy inputs.
+
+## Verification
+
+Use [elan](https://github.com/leanprover/elan), Python 3.10 or later and a TeX distribution with AMS-LaTeX, Latin Modern and TikZ. The project pins Lean and Mathlib at 4.37.1.
 
 ```sh
-lake update
 lake exe cache get
 lake build
-lake env bash checks/rebuild.sh
-python3 -B checks/deterministic.py
-python3 -B checks/general.py
-python3 -B checks/verify.py
-python3 -B checks/strict.py
-pdflatex -halt-on-error leiden_quality.tex
-pdflatex -halt-on-error leiden_quality.tex
-pdflatex -halt-on-error leiden_quality.tex
+lake env lean scripts/Audit.lean
+python3 scripts/check_sync.py
+lake env lake comparator --config=Palomar/comparator.json
+bash scripts/check.sh
+bash scripts/paper.sh
 ```
 
-The recorded verification ran the direct Lean commands in [rebuild.sh](checks/rebuild.sh) with a populated LEAN_PATH and prebuilt Mathlib dependencies. It compiles into a fresh directory with warnings as errors. All 29 modules and the root import passed. [Audit.lean](checks/Audit.lean) prints the dependencies of all 231 named lemmas and theorems. Only propext, Classical.choice and Quot.sound occur. The project contains no admitted goals, custom axioms or native_decide proofs.
+The paper build writes `.lake/paper/main.pdf`. Only the independent Challenge contains deliberate `sorry` placeholders. The [audit](scripts/Audit.lean) checks the proof library and Solution against `propext`, `Classical.choice` and `Quot.sound`.
 
-The Python checks require Python 3.10 or newer, the standard library and assertions enabled. The paper uses AMS-LaTeX, geometry, microtype, booktabs, TikZ, xcolor and hyperref. The single LaTeX file contains all three diagrams and the bibliography. Appendix A describes the precise scope of the machine-checked proofs.
-
-## Formalization map
-
-Names below are relative to the Lean namespace `Leiden`. CPM scores count both orientations and equal twice paper quality. Modularities include the diagonal and are divided by the total degree. Grid scores are scaled by $2a$ with $a$ columns and $z=a\gamma$. A finite labeling determines a partition, permitting empty labels.
-
-| Topic | Lean declarations | Scope |
-| --- | --- | --- |
-| Graphs and partitions | [Cuts](LeidenQuality/Cuts.lean) · `SubsetOptimal.separated`, `Dense.refine_le` | Subset transfers imply separation. Refinement cannot improve a uniformly dense partition. |
-| Aggregation | [Aggregate](LeidenQuality/Aggregate.lean) · `cut_lift`, `SubsetOptimal.aggregate` | Arbitrary pieces refining the old labels, with arbitrary signed weights summed on the quotient. |
-| Unweighted and weighted bounds | [Margin](LeidenQuality/Margin.lean) · [Envelope](LeidenQuality/Envelope.lean) · `clipped_lower`, `Dense.margin`, `envelope`, `weighted_ratio`, `uniform_ratio` | Finite graph inequalities, including the bound from potential gains across old blocks and the mass of nonsingletons. [CPM](LeidenQuality/CPM.lean) gives the small-cut alternative. |
-| Structural bounds | [Sparsity](LeidenQuality/Sparsity.lean) · `cover_bound`, `degree_ratio`, `sparse_ratio` | Bounds from positive incident weight and induced average degree. [Extensions](LeidenQuality/Extensions.lean) checks the transfer and score inequalities of the sparse constructions. |
-| Sharp examples | [Star](LeidenQuality/Star.lean) · `Star.varying`, [Four](LeidenQuality/Four.lean) · `Four.arbitrarily_bad` | Explicit simple star grids and four-vertex weighted graphs, all subset moves and both candidate scores. `Sharp.padded` checks the rounding inequality. The connected padding and sparse graph assembly are paper arguments. |
-| Private leaves and arbitrary cores | [Leaves](LeidenQuality/Leaves.lean) · [Orders](LeidenQuality/Orders.lean) · `Leaves.saturation`, `Leaves.queue`, `Leaves.order_count`, `Leaves.core_bonus`, `Leaves.bonus_cap` | Load recurrence, queue condition, exact count over labeled orders, subset inequalities and the extra quality per core block. |
-| Growing connectivity | [Matching](LeidenQuality/Matching.lean) · [Pools](LeidenQuality/Pools.lean) · [Incidence](LeidenQuality/Incidence.lean) · `uncovered_matching`, `Leaves.pool_bound`, `Incidence.windows`, `Incidence.stable` | Matching and star stability on labeled graphs, the permutation union bound, deterministic window induction and local choices. The progression construction, probability estimates for its windows, connectivity and interpretation of the pseudocode are proved in the paper. |
-| Grids and insertions | `Grid.count_identity`, `Grid.inserted`, `Grid.rook_optimal`, `Grid.prism_optimal`, `Grid.no_factor`, `Grid.no_insertion` | Count matrices, partition scores, exact optima, insertion inequalities and quantified examples. The strict cycle modification is proved in the paper. |
-| Arbitrary insertions | `meet_bound`, `disagreement_bound`, `overlap_guarantee`, `Insertion.discrepancy`, `Insertion.certificate`, `Insertion.affine_ratio` | General signed pair inequalities and finite numerical estimates. The projection argument, graph assembly, strictness, asymptotic deductions and external discrepancy results are outside Lean. |
-| Stable regular modularity | `Modularity.floor`, `Modularity.all_cuts`, `Modularity.parameters`, `Modularity.sharp` | Merge bound, cut inequalities, matching bounds and arbitrarily large integer parameters within every tolerance. The regular graph construction and limiting argument are in the paper. |
-| Orders and ties | [Visits](LeidenQuality/Visits.lean) · `Local.delta`, `Local.forced`, `Local.run_exists`, `Local.stable` | Arbitrary vertex lists with revisits, best positive moves, exact gain, existence and strict stability under a distinguished-vertex condition. |
-| Deterministic modularity | [HubGrid](LeidenQuality/HubGrid.lean) · [Deterministic](LeidenQuality/Deterministic.lean) · [Resolution](LeidenQuality/Resolution.lean) | Graph, degree and score identities, universal bounds from separation, resolution window, every covering schedule, stationary quotient visits, maximum over all labelings, and the quantified gap and ratio. |
-| Connectivity and exact optimum | [Extremal](LeidenQuality/Extremal.lean) · `HubGrid.robust`, `HubGrid.fixed_width`, `Tall.split_loss`, `Tall.balanced` | Connectivity after fewer than $a$ deletions, fixed-width rate, and numerical steps of the exact optimum proof. Profile summation and optimal hub allocation are on paper. |
-| Resolutions below one | [Cells](LeidenQuality/Cells.lean) · `Cells.first_phase`, `Cells.stopping`, `Cells.concentration`, `Cells.intermediate`, `Cells.mixed`, `Cells.nearly_full` | Cliques with partial matchings, a separated refinement criterion and offer comparisons. The cyclic construction and the proof applying these estimates to all later phases are on paper. |
-
-The formalization does not implement the entire randomized Leiden algorithm. The paper identifies its queue behavior with the verified local and aggregate arguments.
-
-## Independent checks
-
-- [deterministic.py](checks/deterministic.py) explores all 10,048 reachable partitions on six small standard-modularity grids. It checks every tied transition and all terminal states. A separate enumeration of 858,346 block profiles certifies four exact optima. [Results](checks/deterministic-results.txt)
-
-- [general.py](checks/general.py) enumerates all 216,712 combinations of nonempty labeled graphs on two through five vertices, partitions and four resolutions. It checks every applicable bound against the exact optimum, tests the new graph families and verifies the private-priority examples on all 1,440 orders. [Results](checks/general-results.txt)
-- [verify.py](checks/verify.py) implements the local moving phase, tests subset moves and insertions on small grids and optimizes small instances by exact subset dynamic programming. [Results](checks/results.txt)
-- [strict.py](checks/strict.py) checks every selection of 18 vertices on a strictly stable example and computes directional eigenvalues for the affine construction in exact rational arithmetic. [Results](checks/strict-results.txt)
+[Source layout](docs/layout.md) · [Lean declarations](docs/declarations.md) · [Reproduction details](docs/verification.md) · [Formalization metadata](Palomar/formalization.yaml) · [Credits](docs/CREDITS.md) · [Apache-2.0](LICENSE)

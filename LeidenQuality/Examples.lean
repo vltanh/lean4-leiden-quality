@@ -1,4 +1,8 @@
-import LeidenQuality.Grid
+module
+
+public import LeidenQuality.Grid
+
+@[expose] public section
 noncomputable section
 open Finset
 namespace Leiden.Grid
@@ -89,7 +93,7 @@ theorem column_value (z t : ℝ) (k : Fin a) :
       intro j; split_ifs <;> simp
     change (∑ j, if i = j then (0:ℝ) else f) = _ * f
     simp only [e,sum_sub_distrib,sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,
-      sum_ite_eq,mem_univ,if_true]
+      sum_ite_eq,mem_univ,ite_true]
     ring
   simp only [value,within,between,cross,hm,hd,h,sum_const,card_univ,
     Fintype.card_fin,nsmul_eq_mul]

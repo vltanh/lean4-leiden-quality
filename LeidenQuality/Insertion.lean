@@ -1,4 +1,8 @@
-import LeidenQuality.Base
+module
+
+public import LeidenQuality.Base
+
+@[expose] public section
 noncomputable section
 open Finset
 namespace Leiden.Insertion

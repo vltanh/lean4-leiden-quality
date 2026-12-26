@@ -1,6 +1,6 @@
-"""Exact graph checks for the general bounds and new start examples."""
+"""Exact graph checks for the general bounds and singleton starts."""
 from fractions import Fraction as F
-from itertools import combinations, permutations
+from itertools import combinations, permutations, product
 from math import ceil, comb
 from random import Random
 from collections import Counter
@@ -56,11 +56,11 @@ def exhaustive():
                         continue
                     count += 1
                     cur = val(top)
-                    assert 4*cur >= (b-a)*N > 0
+                    assert 3*cur >= (b-a)*N > 0
                     assert b*(best-cur) <= a*(b-a)*f
-                    assert b*best <= (b+2*a*(2*n-N-2))*cur
-                    assert best <= 4*delta*cur
-                    assert a*best <= 4*b*d*cur
+                    assert 2*b*best <= (2*b+3*a*(2*n-N-2))*cur
+                    assert best <= 3*delta*cur
+                    assert a*best <= 3*b*d*cur
                     if a*(n*n//4) < b:
                         assert best == cur
                 assert count > 0
@@ -81,7 +81,48 @@ def core():
                 return t-g*(len(C)*t+comb(t, 2))
             opt = max(score(G, P, g)+2*g.denominator*sum(map(extra, P)) for P in parts(b))
             assert opt == dp(D, g)
-    print('Private leaves: 24 decorated core optima by exact partition DP.')
+    print('Private leaves: decorated core optima by exact partition DP.')
+
+
+def padding():
+    for g in (F(1, 6), F(2, 5), F(1, 2), F(2, 3), F(9, 10), F(99, 100)):
+        a = ceil(1/g)
+        for n in range(2, 6*a):
+            b = n//a
+            if b < 2:
+                assert 1+g*n <= 4
+                continue
+            if a == b == 2:
+                G = graph(n, [(0, 1), (0, 2), (1, 3)] + [(0, j) for j in range(4, n)])
+                R = [{0, 1}] + [{j} for j in range(2, n)]
+                C = [{0, 2}, {1, 3}] + [{j} for j in range(4, n)]
+            else:
+                singles = [{i} for i in range(a*b, n)]
+                R = [set(range(i*a, (i+1)*a)) for i in range(b)] + singles
+                C = [set(range(j, a*b, a)) for j in range(a)] + singles
+                E = [(min(S), v) for S in R for v in S if v != min(S)]
+                E += [e for S in C for e in combinations(S, 2)]
+                G = graph(n, E+[(0, min(S)) for S in singles])
+            subset(G, R, g)
+            assert 0 < (1+g*n)*score(G, R, g) <= 4*score(G, C, g)
+    print('Finite size bound verified for padded grids and double stars.')
+
+
+def weighted():
+    # One block suffices to test the equality characterization.
+    for n in range(2, 5):
+        pairs = list(combinations(range(n), 2))
+        for g, mu in [(1, 1), (2, 1), (1, 2)]:
+            for weights in product((0, g+mu, g+mu+1), repeat=len(pairs)):
+                def surplus(s):
+                    return sum(w-g for (i, j), w in zip(pairs, weights)
+                               if (i in s) != (j in s))
+                if any(surplus(s) < 0 for k in range(1, n) for s in combinations(range(n), k)):
+                    continue
+                H = sum(weights)-g*len(pairs)
+                assert 3*H >= mu*n
+                assert (3*H == mu*n) == (n == 3 and g == mu and sorted(weights) == [0, 2*g, 2*g])
+    print('Weighted block bound and equality cases verified.')
 
 
 def examples():
@@ -230,12 +271,14 @@ def priority():
             labels, sizes = move(G, g, order, First())
             assert all(labels[u] == labels[u%b+r*b] for u in range(r*b))
             assert all(sizes[labels[u]] == r+1 for u in core_ids)
-    print('Private singleton priority: all 1,440 initial orders verified.')
+    print('Private singleton priority: all initial orders verified.')
 
 
 if __name__ == '__main__':
     assert __debug__
     exhaustive()
+    padding()
+    weighted()
     core()
     examples()
     pools()

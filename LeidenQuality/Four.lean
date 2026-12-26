@@ -1,4 +1,8 @@
-import LeidenQuality.Matching
+module
+
+public import LeidenQuality.Matching
+
+@[expose] public section
 
 /-! Four vertices suffice to rule out a margin-independent
     multiplicative bound, even when all edge weights are at most one. -/
@@ -19,7 +23,8 @@ def col (u : Vertex) := u.2
 
 lemma fibres (i : Bool) : block row i = {(i,true),(i,false)} := by
   ext ⟨j,k⟩
-  cases k <;> simp [block,row]
+  rw [block,mem_filter]
+  cases k <;> simp [row]
 
 lemma signed (g x y : ℝ) {i j : Bool} (h : i ≠ j) (k : Bool) :
     cpm (graph g x y) g (i,k) (j,true) + cpm (graph g x y) g (i,k) (j,false) = y-g := by

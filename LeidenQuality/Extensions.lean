@@ -1,5 +1,9 @@
-import LeidenQuality.Star
-import LeidenQuality.Leaves
+module
+
+public import LeidenQuality.Star
+public import LeidenQuality.Leaves
+
+@[expose] public section
 
 noncomputable section
 namespace Leiden.Leaves
