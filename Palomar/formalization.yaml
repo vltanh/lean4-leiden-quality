@@ -3,14 +3,25 @@ version: "v0.4"
 project:
   name: Approximation guarantees for Leiden community detection
   description: >-
-    For each resolution at least one there are simple graphs of arbitrarily
-    high vertex connectivity on which all covering lists of strict best
-    visits from singletons give the same rows. The modularity ratio is
-    arbitrarily small and the additive loss arbitrarily close to one.
-    The row partition has exact weak and strict stability thresholds.
-    For the Constant Potts Model, split and merge inequalities bound
+    At each modularity resolution ρ ≥ 1, there are simple hub grids of
+    arbitrarily high vertex connectivity on which every covering visit
+    sequence from singletons yields the rows under the strict best-move
+    rule. The ratio to optimum can be arbitrarily small while the additive
+    loss approaches one. The row partition has exact weak and strict
+    stability thresholds.
+    For the Constant Potts Model (CPM), split and merge inequalities bound
     quality in terms of size, resolution, degree and induced density.
-    The sharp weighted block bound characterizes equality by a path.
+    A weighted path characterizes equality in the sharp block bound.
+    An insertion can combine vertices from several blocks into a new block.
+    If no insertion increases the sum H(P) of signed weights within blocks,
+    the intersection bound H(Q) + H(P ∧ Q) ≤ 2H(P) holds for every partition
+    Q, where P ∧ Q consists of the nonempty intersections of their blocks.
+    At any CPM resolution 0 < γ < 1, the row partition of a rook grid can
+    score an arbitrarily small fraction of the optimal column score even
+    when no insertion splitting at most one row improves it.
+    On prism grids with a ≥ 2 columns, 2a − 1 rows and t ≥ 1 vertices per
+    cell, the rows are stable under all insertions at γ = 1 − 1/a and
+    achieve exactly 1/(t + 1) of optimum.
   authors: [The-Anh Vu-Le]
   responsible_maintainers:
     - name: The-Anh Vu-Le
@@ -23,14 +34,18 @@ classification:
 
 sources:
   - title: Approximation guarantees for Leiden community detection
-    type: original-proof
+    type: paper
     authors: [The-Anh Vu-Le]
     location: docs/paper/main.pdf
-    relationship: other
+    relationship: formalizes
     note: >-
-      Companion manuscript. The comparison statements concern the forced
-      hub rows, stability, finite quality bounds and explicit examples.
-      The insertion and probabilistic results have separate scope in Appendix A.
+      The hub grids, their exact stability thresholds and the modularity
+      gaps for all covering visit orders first appear in this companion
+      manuscript. For CPM, it introduces the sharp weighted block bound
+      and equality case, the size, degree and sparsity bounds, the star
+      grid and weighted square examples, the private-leaf construction for
+      random orders and the insertion-stability examples on rook and prism grids.
+      Appendix A specifies which parts are formalized.
   - title: "From Louvain to Leiden: guaranteeing well-connected communities"
     authors: [Vincent A. Traag, Ludo Waltman, Nees Jan van Eck]
     type: article
@@ -54,10 +69,16 @@ sources:
     relationship: background
     note: The manuscript uses the Constant Potts Model with unordered pairs.
   - title: Combinatorial correlation clustering
+    authors: [Vincent Cohen-Addad, David Rasmussen Lolck, Marcin Pilipczuk,
+      Mikkel Thorup, Shuyi Yan, Hanwen Zhang]
     type: article
     location: https://arxiv.org/abs/2404.05433
-    relationship: background
-    note: Lemma 14 supplies the comparison behind the signed meet inequality.
+    relationship: adapts
+    note: >-
+      Quality.meet_bound adapts Lemma 14 of Cohen-Addad et al. to signed
+      ordered-pair scores. Summing the insertion inequalities over the
+      blocks of the competing partition gives the intersection term in
+      Proposition 6.1 of the companion manuscript.
 related_formalizations:
   - id: https://github.com/formal-network-science/lean4-leiden
     relationship: independent
@@ -156,7 +177,11 @@ alignment:
       lean: Quality.inheritance
       module: Palomar.Solution
       status: proved
-      note: "Inherited labels are subset optimal and stationary for every visit list on a quotient."
+      note: >-
+        For arbitrary weights, inherited labels preserve the outgoing-cut
+        inequalities on every refinement quotient and remain stationary
+        under the outgoing offer rule for every visit list. For symmetric
+        weights, these inequalities rule out every score-improving subset transfer.
     - source: "Theorem 2.1"
       lean: Quality.weighted_mass
       module: Palomar.Solution
@@ -221,4 +246,4 @@ alignment:
       lean: Quality.prism
       module: Palomar.Solution
       status: proved
-      note: "At the exceptional resolution all insertions are nonimproving and the optimum is t+1 times the row score."
+      note: "At γ = 1 − 1/a with 2a − 1 rows, no insertion improves the rows and the optimum is t + 1 times the row score."

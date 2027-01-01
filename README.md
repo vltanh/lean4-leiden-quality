@@ -20,7 +20,7 @@ Q_\rho(P)=\sum_{C\in P}\left(\frac{e(C)}m-\rho\left(\frac{\operatorname{vol}(C)}
 H(P)=\sum_{C\in P}\left(e(C)-\gamma\binom{|C|}{2}\right).
 $$
 
-A **subset optimal** partition admits no improving transfer of a subset of one block to another block or to a new block. **Uniform density** tests splits and **separation** tests whole-block merges. An **insertion** can draw vertices from any blocks to make a new one. A **covering sequence** visits every vertex at least once, allowing repetitions.
+For symmetric weights, a partition is **subset optimal** if no transfer of a subset of one block to another block or to a new block increases the score. **Uniform density** tests splits and **separation** tests whole-block merges. An **insertion** can draw vertices from any blocks to make a new one. A **covering sequence** visits every vertex at least once, allowing repetitions.
 
 An asterisk denotes the maximum over all partitions of the same graph. Ratios use positive optima. Statements about runs use exact arithmetic and the strictly improving best moves of [Algorithm A.2](https://arxiv.org/pdf/1810.08473).
 
@@ -41,12 +41,16 @@ The [Challenge](Palomar/Challenge.lean) defines the objects independently of the
 | --- | --- |
 | `volume_formula`, `floor_bounds` | The matrix formula with diagonal terms and the ratio and additive bounds from separation. |
 | `simple`, `robust`, `deterministic` | The hub graph, paths after deletions, an actual maximizing labeling and simultaneous quality gaps for every covering run at $\rho\ge1$. |
-| `stability_iff`, `covering`, `inheritance` | Exact weak and strict stability thresholds, forced rows below the upper endpoint and stationary runs on every refinement quotient. |
+| `stability_iff`, `covering` | Exact weak and strict stability thresholds and forced rows below the upper endpoint. |
+| `inheritance` | Every refinement quotient preserves the outgoing-cut inequalities. Visits under the outgoing offer rule leave the inherited labels unchanged. |
 | `weighted_mass`, `weighted_equality`, `weighted_ratio` | Sharp block contributions under an edge margin, the equality characterization and a comparison with any competing partition. |
 | `binary_sharp`, `binary_ratio`, `binary_degree`, `binary_sparse` | An extremal path and bounds using nonsingleton support, maximum degree and maximum induced average degree. |
 | `star_grids`, `weighted_square` | Stable star rows compared with clique columns and arbitrarily small ratios on a weighted square. |
 | `order_count`, `meet_bound` | The favorable permutation count and the signed intersection inequality for insertions. |
-| `rook_grids`, `prism` | Optimal columns, small stable ratios and the exact factor $t+1$ for unrestricted insertions at the exceptional resolutions. |
+| `rook_grids` | Rows can score an arbitrarily small fraction of the optimal column score while resisting every insertion that splits at most one row. |
+| `prism` | At $\gamma=1-1/a$ with $a\ge2$ columns, $2a-1$ rows and $t\ge1$ vertices per cell, no insertion improves the rows. The optimal columns score $t+1$ times as much. |
+
+`Quality.inheritance` allows asymmetric weights. For a subset $S$ of a block $C$, `SubsetOptimal` requires that the weight from $S$ to $C\setminus S$ be nonnegative and at least the weight from $S$ to each other block. A visit compares these outgoing weights for a single vertex. For symmetric weights, the change in the ordered-pair score is twice the change in outgoing weight. For asymmetric weights, incoming weights can make a transfer profitable even when every outgoing-cut test passes.
 
 The [results guide](docs/results.md) separates the formal statements from their use in the manuscript. The full randomized algorithm, asymptotic probability estimates, external discrepancy theorems, strict insertion constructions and the complete sharpness argument below resolution one are outside the Lean proofs.
 
@@ -66,7 +70,7 @@ Strict stability holds in the interior. Below the upper endpoint, the hub attrac
 
 ## Prior work
 
-[Traag, Waltman and van Eck](https://arxiv.org/pdf/1810.08473) give the move rule, the separation and stability guarantees, an additive CPM bound and a weighted example where greedy orders miss the optimum. [Brandes et al.](https://doi.org/10.1109/TKDE.2007.190689) analyze global greedy merges on matched cliques. [Cohen-Addad et al.](https://arxiv.org/pdf/2404.05433) give the insertion comparison behind the meet inequality. The [literature review](docs/prior-work.md) traces the hypotheses, related Lean projects and discrepancy inputs.
+[Traag, Waltman and van Eck](https://arxiv.org/pdf/1810.08473) give the move rule, the separation and stability guarantees, an additive CPM bound and a weighted example where greedy orders miss the optimum. [Brandes et al.](https://doi.org/10.1109/TKDE.2007.190689) analyze global greedy merges on matched cliques. `Quality.meet_bound` adapts [Lemma 14 of Cohen-Addad et al.](https://arxiv.org/pdf/2404.05433) to signed scores by summing the insertion inequalities over the blocks of a competing partition. The [literature review](docs/prior-work.md) traces the hypotheses, related Lean projects and discrepancy inputs.
 
 ## Verification
 
